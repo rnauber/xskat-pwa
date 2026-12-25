@@ -1,0 +1,19 @@
+{
+  "name": "xskat-pwa",
+  "version": "1.7.1",
+  "private": true,
+  "description": "XSkat PWA — a faithful browser port of Gunter Gerhardt's classic Skat game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

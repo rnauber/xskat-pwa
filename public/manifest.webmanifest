@@ -1,0 +1,53 @@
+{
+  "name": "XSkat PWA — Classic Skat",
+  "short_name": "XSkat",
+  "description": "A faithful offline PWA port of Gunter Gerhardt's classic Skat game: single player against Androido and Androida, with Ramsch, Kontra/Re, Schieberamsch, German and French decks, statistics, log and replay.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#d2d0c7",
+  "theme_color": "#1c231f",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["games", "card", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Play Skat",
+      "short_name": "Play",
+      "description": "Open the card table",
+      "url": "./?source=pwa",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Statistics",
+      "short_name": "Stats",
+      "description": "Open statistics",
+      "url": "./?open=stats",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "prefer_related_applications": false
+}

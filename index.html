@@ -1,0 +1,45 @@
+<!--
+  XSkat PWA 1.7.1 — classic Skat as an offline PWA.
+  Original XSkat, Copyright (C) 2014 Gunter Gerhardt (http://www.xskat.de/android.html).
+  Based on https://github.com/rnauber/xskat-android (XSkat Android 1.7).
+  Modified for the web by Dr. Richard Nauber with the omp harness / DeepSeek V4.1 Flash, 2026-12-25.
+  Free to redistribute; use at your own risk, NO WARRANTY. See LICENSE.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1c231f" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="XSkat PWA — play the classic German Skat game offline against Androido and Androida. A faithful browser port of Gunter Gerhardt's XSkat."
+    />
+    <meta name="application-name" content="XSkat" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="XSkat" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>XSkat — Classic Skat</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot-screen" aria-live="polite">
+        <div class="boot-card">
+          <div class="boot-mark" aria-hidden="true">♠</div>
+          <h1>XSkat</h1>
+          <p>Preparing the card table…</p>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <div class="noscript">XSkat PWA needs JavaScript enabled to play offline.</div>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
