@@ -1,6 +1,6 @@
 /* XSkat PWA — X11 / Motif aesthetic.
    Original XSkat (C) 2014 Gunter Gerhardt; X11 4.0 look, bitmap type, castle
-   card back, French court bitmaps and red mark colour. Web port 2026. */
+   card back, redrawn vector French court cards and red mark colour. Web port 2026. */
 
 @font-face {
   font-family: "XSkat X11";
@@ -271,6 +271,45 @@ p {
   box-shadow: var(--x-bevel), 0 0 0 3px var(--x-red);
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.lang-btn {
+  min-width: 34px;
+  min-height: 32px;
+  padding: 6px 6px 5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--x-bg);
+  color: var(--x-black);
+  font: 700 15px/1 var(--x-font);
+  cursor: pointer;
+  box-shadow: var(--x-bevel);
+  white-space: nowrap;
+}
+
+.lang-btn:hover {
+  background: #d6d6d6;
+}
+
+.lang-btn:active {
+  box-shadow: var(--x-bevel-down);
+}
+
+.lang-btn.is-active {
+  background: #e4e4e4;
+  box-shadow: var(--x-bevel-down), 0 0 0 2px var(--x-red);
+  font-weight: 700;
+}
+
+.lang-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--x-bevel), 0 0 0 3px var(--x-red);
+}
+
 /* System / install strip */
 .pwa-strip {
   display: flex;
@@ -298,12 +337,29 @@ p {
 }
 
 .pwa-strip-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 26px;
   border: 0;
   background: transparent;
   color: var(--x-black);
   font: 700 15px/1 var(--x-font);
   cursor: pointer;
   padding: 2px 4px;
+}
+
+.pwa-strip-dismiss .icon,
+.player-filter .stepper-btn .icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.player-filter .stepper-btn .icon {
+  width: 14px;
+  height: 14px;
 }
 
 /* Table workspace */
@@ -380,7 +436,7 @@ p {
   align-items: center;
   gap: 6px;
   width: 100%;
-  max-width: 280px;
+  max-width: 320px;
   padding: 0;
   text-align: center;
   background: transparent;
@@ -472,18 +528,29 @@ p {
 }
 
 .seat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 5px;
+  row-gap: 0;
   font-size: 15px;
   line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   max-width: 100%;
+}
+
+.seat-meta .meta-item {
+  white-space: nowrap;
+}
+
+.seat-meta .meta-sep {
+  flex: 0 0 auto;
 }
 
 /* Centre stage: either Skat or the current trick, as in XSkat X11 */
 .table-center {
   grid-area: center;
-  --stage-w: clamp(96px, 9vw, 124px);
+  --stage-w: clamp(96px, 9vw, 126px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -606,6 +673,11 @@ p {
 .discard-count,
 .hint-chip {
   font-size: 15px;
+}
+
+.discard-count.is-ready {
+  color: #087a3a;
+  font-weight: 700;
 }
 
 .hint-chip {
@@ -752,8 +824,8 @@ p {
 }
 
 .hand-cards {
-  --hand-w: clamp(80px, 8.2vw, 102px);
-  --hand-gap: clamp(4px, 0.55vw, 6px);
+  --hand-w: clamp(80px, 8.2vw, 104px);
+  --hand-gap: clamp(4px, 0.45vw, 5px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -795,6 +867,20 @@ p {
   outline-offset: -3px;
 }
 
+.pc-hand:focus-visible {
+  outline: 2px solid var(--x-red);
+  outline-offset: 2px;
+}
+
+.pc-hand.is-picked {
+  outline: 3px solid #087a3a;
+  outline-offset: 0;
+  box-shadow:
+    0 0 0 1px #ffffff,
+    0 3px 6px rgba(0, 0, 0, 0.26);
+  z-index: 3;
+}
+
 .pc-hand.is-illegal {
   opacity: 0.42;
   cursor: not-allowed;
@@ -825,11 +911,13 @@ p {
   aspect-ratio: 88 / 138;
   flex: 0 0 auto;
   padding: 0;
-  border: 1.5px solid #1b1b1b;
-  border-radius: 4.5px;
-  background: #ffffff;
+  border: 1.5px solid #17130f;
+  border-radius: 6px;
+  background: #fffdf7;
   color: var(--suit-color, var(--x-black));
-  box-shadow: none;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1.5px 3px rgba(0, 0, 0, 0.24);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -853,7 +941,7 @@ p {
 }
 
 .pc-opp {
-  --pc-w: 112px;
+  --pc-w: 114px;
 }
 
 /* Size overrides must follow .pc-md so hand and stage scaling wins. */
@@ -866,8 +954,8 @@ p {
 }
 
 .pc-back {
-  background: #ffffff;
-  border-color: #1b1b1b;
+  background: #fffdf7;
+  border-color: #17130f;
   line-height: 0;
 }
 
@@ -886,10 +974,11 @@ p {
   box-shadow: none;
 }
 
+/* The German PNGs keep their own inner frame; crop the outer border and old
+   corner tokens slightly so the shared card shell and new corner badge own the
+   edge. The source artwork is untouched (CSS-only crop). */
 .pc-german {
-  border: 0;
-  background: transparent;
-  border-radius: 4.5px;
+  background: #fffdf7;
 }
 
 .pc-german .pc-img {
@@ -897,27 +986,41 @@ p {
   width: 100%;
   height: 100%;
   object-fit: fill;
+  transform: scale(1.06);
+  transform-origin: center;
 }
 
 .pc-french {
-  background: #ffffff;
+  background: linear-gradient(180deg, #fffefa 0%, #fff9ee 100%);
 }
 
-.pc-preview-pick {
-  transform: translateY(-6px);
-  outline: 2px solid var(--x-red);
+.pc-french::after {
+  content: "";
+  position: absolute;
+  inset: 2.4%;
+  z-index: 1;
+  border: 1px solid rgba(35, 28, 20, 0.24);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.pc-discard-target {
+  outline: 3px solid var(--x-red);
   outline-offset: -3px;
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 4px 8px rgba(0, 0, 0, 0.3);
   z-index: 2;
 }
 
-/* French / tournament card internals (X11 layout) */
-.fc-court {
+/* French / tournament card internals (redrawn X11-style court figures) */
+.fc-court-svg {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: fill;
-  image-rendering: pixelated;
   z-index: 0;
   pointer-events: none;
 }
@@ -933,27 +1036,27 @@ p {
 }
 
 .fc-tl {
-  top: 3%;
-  left: 4%;
+  top: 3.6%;
+  left: 4.2%;
   align-items: flex-start;
 }
 
 .fc-tr {
-  top: 3%;
-  right: 4%;
+  top: 3.6%;
+  right: 4.2%;
   align-items: flex-end;
 }
 
 .fc-bl {
-  bottom: 3%;
-  left: 4%;
+  bottom: 3.6%;
+  left: 4.2%;
   align-items: flex-start;
   transform: rotate(180deg);
 }
 
 .fc-br {
-  bottom: 3%;
-  right: 4%;
+  bottom: 3.6%;
+  right: 4.2%;
   align-items: flex-end;
   transform: rotate(180deg);
 }
@@ -961,32 +1064,39 @@ p {
 .fc-rank {
   font-family: var(--x-font-large);
   font-weight: 400;
-  font-size: clamp(11px, calc(var(--pc-w) * 0.2), 22px);
-  line-height: 0.92;
+  font-size: clamp(11px, calc(var(--pc-w) * 0.205), 22px);
+  line-height: 0.9;
   letter-spacing: -0.04em;
 }
 
 .fc-corner-suit {
   display: block;
-  width: calc(var(--pc-w) * 0.15);
-  height: calc(var(--pc-w) * 0.15);
-  margin-top: calc(var(--pc-w) * 0.03);
+  width: calc(var(--pc-w) * 0.155);
+  height: calc(var(--pc-w) * 0.155);
+  margin-top: calc(var(--pc-w) * 0.025);
 }
 
-/* High-contrast corner badge on the detailed German card art. */
+/* High-contrast corner cartouche on the detailed German card art. It also
+   covers the source deck's original corner token completely. */
 .gi {
   position: absolute;
+  top: 2%;
+  left: 1.2%;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
-  padding: 2px 3px 1px;
-  background: #ffffff;
-  border: 1.5px solid #111111;
-  border-radius: 3px;
-  color: #000000;
+  min-width: calc(var(--pc-w) * 0.25);
+  padding: 3px 4px 2px;
+  background: #fffdf6;
+  border: 1.8px solid var(--suit-color, #17130f);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 1px 1px rgba(0, 0, 0, 0.28);
+  color: #16120f;
   line-height: 1;
   pointer-events: none;
 }
@@ -995,24 +1105,22 @@ p {
   font-family: var(--x-font-large);
   font-weight: 400;
   font-size: 20px;
-  line-height: 0.9;
+  line-height: 0.88;
   letter-spacing: -0.06em;
+  color: #16120f;
 }
 
 .gi-suit {
-  width: calc(var(--pc-w) * 0.15);
-  height: calc(var(--pc-w) * 0.15);
-  fill: currentColor;
-}
-
-.gi-tl {
-  top: 3%;
-  left: 3%;
+  width: calc(var(--pc-w) * 0.155);
+  height: calc(var(--pc-w) * 0.155);
+  fill: var(--suit-color, #17130f);
 }
 
 .gi-br {
-  bottom: 3%;
-  right: 3%;
+  top: auto;
+  left: auto;
+  right: 1.2%;
+  bottom: 2%;
   transform: rotate(180deg);
 }
 
@@ -1042,25 +1150,25 @@ p {
   height: 100%;
 }
 
-/* X11 four-colour palette (French 4-colour and German icons) */
+/* X11 four-colour family, deepened for contrast on ivory and grey */
 .tone-gold {
-  --suit-color: #ffb400;
+  --suit-color: #b36b00;
 }
 
 .tone-red {
-  --suit-color: #ff0000;
+  --suit-color: #c9142e;
 }
 
 .tone-green {
-  --suit-color: #00b400;
+  --suit-color: #087a3a;
 }
 
 .tone-ink {
-  --suit-color: #000000;
+  --suit-color: #141414;
 }
 
 .tone-acorn {
-  --suit-color: #5b3a1a;
+  --suit-color: #4a2b13;
 }
 
 /* Generic icon helpers used by contract, stats and protocol Views */
@@ -1246,6 +1354,20 @@ p {
 /* Welcome / first-run dialog */
 .welcome {
   text-align: center;
+}
+
+.welcome-lang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+
+.welcome-lang-label {
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .welcome .eyebrow {
@@ -1691,6 +1813,23 @@ p {
   margin: 8px 0 4px;
 }
 
+.menu-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 8px 0 2px;
+}
+
+.menu-lang-row .menu-section-label {
+  margin: 0;
+}
+
+.menu-lang-row .segmented {
+  flex-wrap: nowrap;
+}
+
 .menu-list {
   display: flex;
   flex-direction: column;
@@ -1746,21 +1885,21 @@ p {
 .options-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .option-section {
-  padding: 8px 10px 9px;
+  padding: 6px 9px 7px;
   border: 1px solid var(--x-black);
   box-shadow: var(--x-inset);
 }
 
 .option-section h3 {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .option-section p {
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .option-row {
@@ -1768,8 +1907,8 @@ p {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  padding: 4px 0;
+  gap: 4px 10px;
+  padding: 2px 0;
 }
 
 .option-label {
@@ -1778,7 +1917,16 @@ p {
 }
 
 .option-value {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
   font-size: 15px;
+}
+
+.option-row .stepper-value {
+  width: 86px;
+  min-width: 86px;
+  flex: 0 0 auto;
 }
 
 .segmented {
@@ -1796,7 +1944,7 @@ p {
   border-radius: 0;
   background: var(--x-bg);
   color: var(--x-black);
-  font: 400 13px/1.1 var(--x-font);
+  font: 700 13px/1.1 var(--x-font);
   cursor: pointer;
   box-shadow: var(--x-bevel);
   white-space: nowrap;
@@ -1809,7 +1957,6 @@ p {
 .seg-btn.is-selected {
   background: #dcdcdc;
   box-shadow: var(--x-bevel-down), 0 0 0 2px var(--x-red);
-  font-weight: 700;
 }
 
 .seg-btn:focus-visible {
@@ -1858,6 +2005,7 @@ p {
 }
 
 .stepper-value {
+  display: inline-block;
   min-width: 64px;
   padding: 0 4px;
   text-align: center;
@@ -2509,7 +2657,11 @@ p {
   }
 
   .seat-meta {
-    white-space: normal;
+    column-gap: 7px;
+  }
+
+  .seat-meta .meta-sep {
+    display: none;
   }
 
   .hand-cards {
@@ -2572,6 +2724,12 @@ p {
     min-height: 34px;
     padding: 6px 9px 5px;
     font-size: 20px;
+  }
+
+  .lang-btn {
+    min-width: 30px;
+    min-height: 34px;
+    padding: 6px 4px 5px;
   }
 
   .topbar-stats-btn {
@@ -2677,8 +2835,12 @@ p {
   }
 
   .seat-meta {
+    column-gap: 7px;
     font-size: 15px;
-    white-space: normal;
+  }
+
+  .seat-meta .meta-sep {
+    display: none;
   }
 
   .table-center {
@@ -2815,9 +2977,38 @@ p {
     font-size: 15px;
   }
 
+  .fc-tl,
+  .fc-tr {
+    top: 3%;
+  }
+
+  .fc-bl,
+  .fc-br {
+    bottom: 3%;
+  }
+
+  .fc-tl,
+  .fc-bl {
+    left: 3.2%;
+  }
+
+  .fc-tr,
+  .fc-br {
+    right: 3.2%;
+  }
+
+  .fc-corner-suit {
+    width: 11px;
+    height: 11px;
+  }
+
   .gi {
+    top: 2%;
+    left: 1%;
+    min-width: 19px;
     padding: 1px 2px;
-    border-width: 1px;
+    border-width: 1.4px;
+    border-radius: 4px;
   }
 
   .gi b {
@@ -2829,6 +3020,13 @@ p {
   .gi-suit {
     width: 11px;
     height: 11px;
+  }
+
+  .gi-br {
+    top: auto;
+    left: auto;
+    right: 1%;
+    bottom: 2%;
   }
 
   .x11-version {
@@ -2956,6 +3154,49 @@ p {
 
   .talk-box {
     width: 100px;
+  }
+}
+
+@media (max-width: 390px) {
+  .welcome-lang {
+    margin: 0 0 6px;
+  }
+
+  .welcome .eyebrow {
+    margin: 2px 0 6px;
+  }
+
+  .welcome-info {
+    padding: 7px 8px;
+    margin-bottom: 7px;
+  }
+
+  .welcome-body {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .welcome-features {
+    gap: 2px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .welcome-actions {
+    gap: 6px;
+  }
+
+  .welcome-actions .btn {
+    min-height: 38px;
+    padding: 7px 14px 6px;
+    font-size: 15px;
+  }
+
+  .welcome-foot {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.3;
   }
 }
 

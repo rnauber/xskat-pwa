@@ -31,7 +31,7 @@ import {
   runAuto,
   startSession,
   stepAI,
-  toggleDiscardCard,
+  swapDiscardCard,
   answerKontra,
   newGame,
   returnToDiscard,
@@ -78,14 +78,13 @@ function autoHumanTurn(state: EngineState, opts: { bid?: boolean; takeSkat?: boo
   }
   if (state.phase === 'hand-choice') return chooseHand(state, false);
   if (state.phase === 'discard') {
-    // choose the two lowest-value non-jacks (or any two for Schieberamsch)
+    // Swap the two lowest-value non-jacks into the Skat slots (picking up both Skat cards).
     const hand = state.cards.slice(0, 10).filter((c) => c >= 0);
     const candidates = hand
       .filter((c) => state.discardReason !== 'ramsch' || (c & 7) !== RANK.JACK)
       .sort((a, b) => cardPoints(a) - cardPoints(b));
-    for (const c of state.discardSelection.slice()) toggleDiscardCard(state, c);
-    toggleDiscardCard(state, candidates[0]);
-    toggleDiscardCard(state, candidates[1]);
+    swapDiscardCard(state, candidates[0]);
+    swapDiscardCard(state, candidates[1]);
     confirmDiscard(state);
     return true;
   }
@@ -379,6 +378,44 @@ describe('scoring parity with XSkat', () => {
   });
 });
 
+interface CraftedDiscard {
+  s: EngineState;
+  hand: number[];
+  skat: number[];
+}
+
+function craftedDiscard(reason: 'declarer' | 'ramsch' = 'declarer'): CraftedDiscard {
+  const s = createState({}, 21);
+  startSession(s);
+  const hand = [
+    makeCard(3, RANK.ACE),
+    makeCard(3, RANK.TEN),
+    makeCard(2, RANK.ACE),
+    makeCard(2, RANK.TEN),
+    makeCard(1, RANK.ACE),
+    makeCard(1, RANK.TEN),
+    makeCard(0, RANK.ACE),
+    makeCard(0, RANK.TEN),
+    makeCard(0, RANK.KING),
+    makeCard(0, RANK.SEVEN),
+  ];
+  const skat = [makeCard(3, RANK.KING), makeCard(3, RANK.SEVEN)];
+  s.cards = [...hand, ...Array(20).fill(-1), ...skat];
+  s.phase = 'discard';
+  s.prompt = { kind: 'discard', reason };
+  s.discardReason = reason;
+  s.discardSwaps = 0;
+  s.drkcd = 0;
+  s.gedr = 0;
+  s.spieler = 0;
+  s.handsp = false;
+  s.reizp = 0;
+  s.trumpf = TRUMP.GRAND;
+  s.gespcd = Array(32).fill(0);
+  s.hintcard = [-1, -1];
+  return { s, hand, skat };
+}
+
 describe('engine state machine', () => {
   test('deal assigns 10 cards each, 2 skat, and a valid bidding state', () => {
     const s = createState({}, 20261225);
@@ -643,35 +680,95 @@ describe('engine state machine', () => {
     expect(s.geber).toBe(2);
   });
 
-  test('returnToDiscard restores hand, skat, and selection after done', () => {
-    const s = createState({}, 12);
-    startSession(s);
-    s.phase = 'announce';
-    s.prompt = { kind: 'announce', bid: 18, spitzeAvailable: false, revolutionAvailable: false };
-    s.spieler = 0;
-    s.handsp = false;
-    s.reizp = 0;
-    const originalHand = [makeCard(3, RANK.ACE), makeCard(3, RANK.TEN), 12, 13, 14, 15, 16, 17, 18, 19];
-    const originalSkat = [30, 31];
-    // Simulate confirmDiscard: positions 0 and 1 were swapped with skat slots.
-    s.cards = [30, 31, ...originalHand.slice(2), ...Array(20).fill(-1)];
-    // save_skat sorts the two discarded cards into slots 30/31 in place.
-    s.cards[30] = originalHand[1];
-    s.cards[31] = originalHand[0];
-    s.lastDiscardPositions = [0, 1];
-    s.lastDiscardCards = [originalHand[0], originalHand[1]];
-    s.gespcd[originalHand[0]] = 1;
-    s.gespcd[originalHand[1]] = 1;
+  test('discard swaps put the chosen card into the Skat and pick the Skat card up immediately', () => {
+    const { s, hand, skat } = craftedDiscard();
+    expect(confirmDiscard(s)).toBe('state');
+
+    expect(swapDiscardCard(s, hand[0])).toBe(skat[0]);
+    expect(s.cards[0]).toBe(skat[0]);
+    expect(s.cards[30]).toBe(hand[0]);
+    expect(s.drkcd).toBe(1);
+    expect(s.discardSwaps).toBe(1);
+    expect(confirmDiscard(s)).toBe('state');
+
+    expect(swapDiscardCard(s, hand[1])).toBe(skat[1]);
+    expect(s.cards[1]).toBe(skat[1]);
+    expect(s.cards[31]).toBe(hand[1]);
+    expect(s.drkcd).toBe(0);
+    expect(s.discardSwaps).toBe(2);
+    expect(confirmDiscard(s)).toBeNull();
+
+    expect(s.phase).toBe('announce');
+    expect(s.discardSwaps).toBe(2);
+    expect(s.cards.slice(0, 10)).toContain(skat[0]);
+    expect(s.cards.slice(0, 10)).toContain(skat[1]);
+    expect([s.cards[30], s.cards[31]].sort((a, b) => a - b)).toEqual([hand[0], hand[1]].sort((a, b) => a - b));
+    expect(s.stsum).toBe(cardPoints(hand[0]) + cardPoints(hand[1]));
+    expect(s.gespcd[hand[0]]).toBe(1);
+    expect(s.gespcd[hand[1]]).toBe(1);
+    expect(s.gespcd[skat[0]]).toBe(0);
+    expect(s.gespcd[skat[1]]).toBe(0);
+  });
+
+  test('a picked-up Skat card may be swapped back before confirming, still after two pickups', () => {
+    const { s, hand, skat } = craftedDiscard();
+    swapDiscardCard(s, hand[0]);
+    swapDiscardCard(s, hand[1]);
+    expect(s.cards[0]).toBe(skat[0]);
+    // Cursor is back on slot 0: putting the picked-up Skat card back trades it for hand[0].
+    expect(swapDiscardCard(s, skat[0])).toBe(hand[0]);
+    expect(s.cards[0]).toBe(hand[0]);
+    expect(s.cards[30]).toBe(skat[0]);
+    expect(s.drkcd).toBe(1);
+    expect(s.discardSwaps).toBe(3);
+    expect(confirmDiscard(s)).toBeNull();
+    expect([s.cards[30], s.cards[31]].sort((a, b) => a - b)).toEqual([skat[0], hand[1]].sort((a, b) => a - b));
+  });
+
+  test('Schieberamsch rejects a Jack in either Skat slot and accepts it once swapped out', () => {
+    const { s, hand, skat } = craftedDiscard('ramsch');
+    const jack = makeCard(0, RANK.JACK);
+    s.cards[1] = jack;
+    swapDiscardCard(s, hand[0]);
+    swapDiscardCard(s, jack);
+    expect(s.cards[30]).toBe(hand[0]);
+    expect(s.cards[31]).toBe(jack);
+    expect(confirmDiscard(s)).toBe('jack');
+    // Alternating cursor: replace slot 0, then slot 1 (the Jack).
+    expect(swapDiscardCard(s, skat[1])).toBe(hand[0]);
+    expect(swapDiscardCard(s, hand[0])).toBe(jack);
+    expect([s.cards[30], s.cards[31]]).not.toContain(jack);
+    expect(confirmDiscard(s)).toBeNull();
+    expect(s.phase).not.toBe('discard');
+  });
+
+  test('returnToDiscard reopens the put-down screen with picked-up hand and current Skat', () => {
+    const { s, hand, skat } = craftedDiscard();
+    swapDiscardCard(s, hand[0]);
+    swapDiscardCard(s, hand[1]);
+    expect(confirmDiscard(s)).toBeNull();
+    expect(s.phase).toBe('announce');
+    const handBefore = s.cards.slice(0, 10);
+    const skatBefore = [s.cards[30], s.cards[31]].sort((a, b) => a - b);
+
     expect(returnToDiscard(s)).toBe(true);
-    expect(s.phase as string).toBe('discard');
-    const undoedPrompt = s.prompt as unknown;
-    expect(undoedPrompt).toEqual({ kind: 'discard', reason: 'declarer' });
-    expect(s.cards.slice(0, 2)).toEqual([originalHand[0], originalHand[1]]);
-    expect([s.cards[30], s.cards[31]].sort()).toEqual(originalSkat.sort());
-    expect(s.discardSelection).toEqual([originalHand[0], originalHand[1]]);
-    expect(s.gespcd[originalHand[0]]).toBe(0);
-    expect(s.gespcd[originalHand[1]]).toBe(0);
-    expect(returnToDiscard(s)).toBe(false);
+    expect(s.phase).toBe('discard');
+    expect(s.prompt).toEqual({ kind: 'discard', reason: 'declarer' });
+    expect(s.cards.slice(0, 10)).toEqual(handBefore);
+    expect([s.cards[30], s.cards[31]].sort((a, b) => a - b)).toEqual(skatBefore);
+    expect(s.discardSwaps).toBeGreaterThanOrEqual(2);
+    expect(s.gespcd[hand[0]]).toBe(0);
+    expect(s.gespcd[hand[1]]).toBe(0);
+    expect(s.stsum).toBe(0);
+    // Both Skat cards were already picked up: confirming again works immediately,
+    // or the player can swap further cards first.
+    expect(confirmDiscard(s)).toBeNull();
+    expect(s.phase).toBe('announce');
+    expect(returnToDiscard(s)).toBe(true);
+    const picked = swapDiscardCard(s, s.cards[0]);
+    if (picked === null) throw new Error('expected a Skat card to be picked up');
+    expect(s.cards[0]).toBe(picked);
+    expect(confirmDiscard(s)).toBeNull();
   });
 
   test('replay rotates the saved layout and dealer exactly like XSkat', () => {
@@ -704,9 +801,8 @@ describe('engine state machine', () => {
         } else if (s.phase === 'discard') {
           const hand = s.cards.slice(0, 10);
           const candidates = hand.filter((c) => c >= 0 && (c & 7) !== RANK.JACK);
-          for (const c of s.discardSelection.slice()) toggleDiscardCard(s, c);
-          toggleDiscardCard(s, candidates[0]);
-          toggleDiscardCard(s, candidates[1]);
+          swapDiscardCard(s, candidates[0]);
+          swapDiscardCard(s, candidates[1]);
           expect(confirmDiscard(s)).toBeNull();
         } else if (canAutoStep(s)) {
           stepAI(s);

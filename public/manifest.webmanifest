@@ -1,7 +1,7 @@
 {
   "name": "XSkat PWA — Classic Skat (X11 Edition)",
   "short_name": "XSkat",
-  "description": "A faithful offline PWA port of Gunter Gerhardt's classic Skat game in the style of the original X11 program: X11 bitmap fonts, Motif bevels, castle card back, German Altenburger-style deck and X11 French cards; with Ramsch, Kontra/Re, Schieberamsch, statistics, log and replay.",
+  "description": "A faithful offline PWA port of Gunter Gerhardt's classic Skat game in the style of the original X11 program: X11 bitmap fonts, Motif bevels, castle card back, German Altenburger-style deck with high-contrast indices and crisp redrawn French court cards; with Ramsch, Kontra/Re, Schieberamsch, statistics, log and replay. English and German UI.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

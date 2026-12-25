@@ -1,5 +1,61 @@
 # Changelog
 
+## 1.7.3 — 2026-12-25
+
+Card readability and language polish, discard-flow fix, and options dialog
+stability. Rules/AI unchanged.
+
+### Added
+
+- Permanent **DE / EN** language switch in the top bar, plus language selectors
+  in the welcome dialog, menu and options; German auto-detection from the browser
+  language and `?lang=de` / `?lang=en` URL override.
+- Full German localization pass: document `lang`, page title, meta description,
+  statistics hints, Schieberamsch aria label, discard swap instructions and
+  updated card/about copy.
+- New card-art system in `src/ui/cards.ts` and `src/styles.css`:
+  - warm ivory double-framed card shells with subtle depth and crisp dark outline;
+  - German cards: suit-coloured HTML/CSS corner cartouches (rank + refined suit
+    icon) that fully cover the source deck’s corner token, plus a CSS-only outer
+    border crop; source PNGs unchanged;
+  - French / Tournament decks: newly drawn double-ended **vector court figures**
+    (king, queen, jack) replacing the low-resolution X11 court bitmaps, with
+    decorative backdrop, chest emblem and X11-inspired colours;
+  - balanced, centred pip layouts clear of the larger four-corner French indices,
+    larger ace emblems and deepened high-contrast four-colour palette;
+  - larger desktop card scale (hand 104 px, opponent backs 114 px, stage 126 px)
+    and visible keyboard focus ring on hand cards.
+- Engine regression tests for immediate Skat card swaps, alternating Skat slots,
+  swapping a picked-up Skat card back, Schieberamsch Jack validation and
+  `returnToDiscard` with the live Skat; suite now 38 tests / 7,165 assertions.
+
+### Fixed
+
+- **Putting cards in the Skat**: tapping a hand card now immediately swaps it
+  with the highlighted Skat slot and puts that Skat card into the hand (highlighted
+  green), matching XSkat’s `hndl_druecken`; both Skat cards must be picked up
+  (0/2 → 2/2) before Done is enabled, further swaps can revise the put-down, and
+  Back to Skat reopens the current put-down instead of a stale selection.
+- **Options dialog wiggle**: segmented buttons use uniform bold widths, the
+  take-trick stepper has a fixed value box, the German/French card-letter row keeps
+  a stable height, the desktop dialog is compact enough to avoid scrolling, and
+  renders now preserve modal scroll position and focused control across option
+  changes.
+- Localized remaining hardcoded English statistics hints and Schieberamsch
+  accessibility label.
+- Mobile/final usability polish: non-breaking seat metadata items with concise
+  German labels (“Punkte”, “Gesamt”) so phone and portrait-tablet seats wrap
+  cleanly without dangling separators or split scores; compact welcome modal on
+  ≤ 390 px phones so Start stays visible; shorter install-strip copy; visible
+  install-strip dismiss button and statistics player-filter arrows; cancelling
+  Menu → New game returns to the menu instead of opening Options.
+
+### Changed
+
+- Removed obsolete X11 French court bitmap assets and updated in-app About,
+  README, THIRD_PARTY_NOTICES and attribution for the vector court art.
+- Version bump to **XSkat PWA 1.7.3** (still `1.7.x` per the XSkat licence).
+
 ## 1.7.2 — 2026-12-25
 
 X11 Edition rework — visual and asset overhaul toward the original X11 XSkat 4.0

@@ -1,7 +1,7 @@
 # Third-party notices and asset provenance
 
 This file records the licences and provenance of the artwork, typefaces and
-upstream code used by **XSkat PWA 1.7.2**. The project as a whole is distributed
+upstream code used by **XSkat PWA 1.7.3**. The project as a whole is distributed
 under the original XSkat licence in [`LICENSE`](LICENSE).
 
 ## 1. XSkat / XSkat Android (program, game rules, UI reference)
@@ -19,27 +19,30 @@ under the original XSkat licence in [`LICENSE`](LICENSE).
 
 Licence: the XSkat permission notice reproduced verbatim in [`LICENSE`](LICENSE).
 Web port modifications by Dr. Richard Nauber with the omp harness / DeepSeek
-V4.1 Flash, 2026-12-25 (renamed **XSkat PWA**, version **1.7.2**, satisfying
+V4.1 Flash, 2026-12-25 (renamed **XSkat PWA**, version **1.7.3**, satisfying
 condition 2b of the licence).
 
-### X11 card artwork adapted from XSkat 4.0
+### X11 visual references and assets adapted from XSkat 4.0
 
-The following assets were extracted from the original X11 XSkat 4.0 `cards.c` /
-`xio.h` (XSkat licence above):
+The following assets are taken from or explicitly inspired by the original X11
+XSkat 4.0 `cards.c` / `xio.h` (XSkat licence above):
 
 - **Castle card back** — `back_gif` from `cards.c` → `src/assets/cards/x11/back.png`.
-- **French court cards** — `kab/kad/kak`, `heb/hed/hek`, `pib/pid/pik`,
-  `krb/krd/krk` GIFs from `cards.c`; each 88×69 upper half was mirrored
-  vertically to reconstruct the 88×138 double-ended card as drawn by X11
-  `drawimg()` → `src/assets/cards/x11/{karo,herz,pik,kreuz}-{j,q,k}.png`.
-  Modification: GIF → PNG and vertical mirror reconstruction.
-- **French pip layouts** — coordinates from the `cnts`/`bigs` tables in
-  `xio.h`, converted to percentage positions in `src/ui/cards.ts`.
+- **French court cards (1.7.3)** — original double-ended **vector illustrations**
+  drawn for this PWA in `src/ui/cards.ts` (king, queen, jack with crown/tiara/cap,
+  robe, ermine/rose/halberd, chest emblem and decorative backdrop) in the colour
+  language of the X11 court figures. The 12 low-resolution court bitmap PNGs used
+  in 1.7.2 (derived from X11 `cards.c`) were removed in 1.7.3; no X11 court bitmap
+  assets are shipped.
+- **French pip layouts** — originally based on the `cnts`/`bigs` tables in
+  `xio.h`, converted to percentage positions and balanced/refined for the larger
+  four-corner indices in `src/ui/cards.ts`.
 - **X11 visual language** — flat `#cccccc` background, Motif 3D bevels, four-corner
-  card indices, marker colour red (`#ff0000`), four-colour French suit palette
-  (`#ffb400` diamonds, `#ff0000` hearts, `#00b400` spades, `#000000` clubs), and
-  wording/labels from `text.c` (`Rearhand`/`Forehand`, `Hinterhand`/`Vorhand`,
-  `Gereizt bis`, `Du bist dran !`, `Passe`, etc.).
+  card indices, marker colour red, four-colour French suit mapping (diamonds,
+  hearts, spades, clubs; 1.7.3 deepens the four-colour palette for contrast on
+  ivory cards while keeping the mapping), and wording/labels from `text.c`
+  (`Rearhand`/`Forehand`, `Hinterhand`/`Vorhand`, `Gereizt bis`,
+  `Du bist dran !`, `Passe`, etc.).
 
 ## 2. German card deck — Gunter Gerhardt's free XSkat German cards
 
@@ -60,8 +63,8 @@ traditional German / Altenburger-style Skat deck. Files used in this repository:
 PNG thumbnails (transparent background preserving the card outline) and renamed
 to the PWA's suit/rank keys; the four sixes from the 36-card set were omitted
 because Skat uses 32 cards. No artwork content was otherwise altered; the web UI
-overlays HTML/CSS rank-and-suit corner badges at render time without changing the
-PNG files.
+crops the outer border via CSS and overlays suit-coloured HTML/CSS rank-and-suit
+corner cartouches at render time without changing the PNG files.
 
 **ShareAlike:** the adapted German card images in `src/assets/cards/german/` remain
 licensed under CC BY-SA 3.0; you may reuse/remix them under that licence with

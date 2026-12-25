@@ -95,15 +95,13 @@ export interface EngineState {
   trumpf: number;
   handsp: boolean;
   gedr: number;
+  /** Next human Skat slot to swap with: 0 = cards[30], 1 = cards[31]. */
   drkcd: number;
   /** 0 = normal deal; 1/2/3 = replay with Androido's / my / Androida's cards. */
   replay: number;
-  /** Card ids currently selected by the human for putting down. */
-  discardSelection: number[];
   discardReason: 'declarer' | 'ramsch';
-  /** Undo data for the declaration screen's "Back to Skat". */
-  lastDiscardPositions: number[];
-  lastDiscardCards: number[];
+  /** Number of hand/Skat swaps performed in the current discard phase. */
+  discardSwaps: number;
   schwang: boolean;
   schnang: boolean;
   ouveang: boolean;

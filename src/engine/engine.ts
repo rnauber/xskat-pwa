@@ -222,10 +222,9 @@ function resetRoundFields(state: EngineState): void {
   state.kontram = -1;
   state.ktrply = -1;
   state.gedr = 0;
-  state.discardSelection = [];
+  state.drkcd = 0;
   state.discardReason = 'declarer';
-  state.lastDiscardPositions = [];
-  state.lastDiscardCards = [];
+  state.discardSwaps = 0;
   state.hintcard = [-1, -1];
   state.sptruempfe = 0;
   state.rstsum = [0, 0, 0];
@@ -558,9 +557,11 @@ function refreshDiscardHints(state: EngineState): void {
 
 function enterDiscard(state: EngineState, reason: 'declarer' | 'ramsch'): void {
   state.prompt = null;
-  state.discardSelection = [];
   state.discardReason = reason;
   state.gedr = 0;
+  state.drkcd = 0;
+  state.discardSwaps = 0;
+  state.hintcard = [-1, -1];
   if (reason === 'declarer') {
     state.trumpf = TRUMP.GRAND;
     refreshDiscardHints(state);
@@ -570,43 +571,39 @@ function enterDiscard(state: EngineState, reason: 'declarer' | 'ramsch'): void {
   touch(state);
 }
 
-/** Toggle a hand card in the human's put-down selection. */
-export function toggleDiscardCard(state: EngineState, cardId: number): boolean {
-  if (state.phase !== 'discard' || state.prompt?.kind !== 'discard') return false;
+/**
+ * Put a hand card into the next Skat slot and pick up the card that was there
+ * (XSkat `hndl_druecken`, XSkat.java:8357-8368). The active slot alternates
+ * left/right, so two swaps pick up both Skat cards and put down two hand cards.
+ * Returns the picked-up card id, or null if the swap was not possible.
+ */
+export function swapDiscardCard(state: EngineState, cardId: number): number | null {
+  if (state.phase !== 'discard' || state.prompt?.kind !== 'discard') return null;
   const idx = state.cards.slice(0, 10).indexOf(cardId);
-  if (idx < 0) return false;
-  const at = state.discardSelection.indexOf(cardId);
-  if (at >= 0) {
-    state.discardSelection.splice(at, 1);
-    touch(state);
-    return true;
-  }
-  if (state.discardSelection.length >= 2) return false;
-  state.discardSelection.push(cardId);
+  if (idx < 0) return null;
+  const slot = state.drkcd === 1 ? 31 : 30;
+  const pickedUp = state.cards[slot];
+  swapCards(state, idx, slot);
+  state.drkcd = slot === 30 ? 1 : 0;
+  state.discardSwaps++;
+  state.hintcard = [-1, -1];
+  if (state.discardReason === 'declarer') refreshDiscardHints(state);
   touch(state);
-  return true;
+  return pickedUp;
 }
 
 /**
  * Finish the human discard. Returns null on success or an error code.
+ * Both Skat slots must have been swapped with at least once first.
  * In Schieberamsch a Jack may not be passed on (XSkat.java:8380-8386).
  */
 export function confirmDiscard(state: EngineState): 'state' | 'jack' | null {
   if (state.phase !== 'discard' || state.prompt?.kind !== 'discard') return 'state';
-  if (state.discardSelection.length !== 2) return 'state';
-  const sel = state.discardSelection.slice();
-  if (state.discardReason === 'ramsch' && sel.some((c) => c >= 0 && (c & 7) === RANK.JACK)) {
+  if (state.discardSwaps < 2) return 'state';
+  if (state.discardReason === 'ramsch' && [state.cards[30], state.cards[31]].some((c) => c >= 0 && (c & 7) === RANK.JACK)) {
     return 'jack';
   }
-  const positions: number[] = [];
-  for (let k = 0; k < 2; k++) {
-    const j = state.cards.slice(0, 10).indexOf(sel[k]);
-    if (j < 0) return 'state';
-    positions.push(j);
-    swapCards(state, j, 30 + k);
-  }
   state.gedr = 2;
-  state.discardSelection = [];
   state.hintcard = [-1, -1];
   state.prompt = null;
   if (state.discardReason === 'ramsch') {
@@ -618,38 +615,29 @@ export function confirmDiscard(state: EngineState): 'state' | 'jack' | null {
     touch(state);
     return null;
   }
-  state.lastDiscardPositions = positions;
-  state.lastDiscardCards = sel.slice();
   state.stsum = pointsOfCards([state.cards[30], state.cards[31]]);
   saveSkat(state, 1);
   state.gespcd[state.cards[30]] = 1;
   state.gespcd[state.cards[31]] = 1;
-  emit(state, { type: 'discard', player: 0, cards: sel, reason: 'declarer' });
+  emit(state, { type: 'discard', player: 0, cards: [state.cards[30], state.cards[31]], reason: 'declarer' });
   enterAnnounce(state);
   return null;
 }
 
-/** XSkat `clickedBack` (XSkat.java:548-557): return to put-down from the declaration screen. */
+/** XSkat `clickedBack` (XSkat.java:548-557): return to the put-down screen from the declaration. */
 export function returnToDiscard(state: EngineState): boolean {
   if (state.phase !== 'announce' || state.prompt?.kind !== 'announce') return false;
   if (state.spieler !== 0 || state.handsp) return false;
-  if (state.lastDiscardCards.length !== 2 || state.lastDiscardPositions.length !== 2) return false;
-  for (let k = 0; k < 2; k++) {
-    const wanted = state.lastDiscardCards[k];
-    const slot = state.cards[30] === wanted ? 30 : state.cards[31] === wanted ? 31 : -1;
-    if (slot < 0) return false;
-    const pos = state.lastDiscardPositions[k];
-    swapCards(state, pos, slot);
-  }
-  for (const c of state.lastDiscardCards) state.gespcd[c] = 0;
+  if (state.discardSwaps < 2) return false;
+  for (const c of [state.cards[30], state.cards[31]]) if (c >= 0) state.gespcd[c] = 0;
   state.stsum = 0;
   state.prompt = null;
   state.phase = 'discard';
   state.discardReason = 'declarer';
   state.gedr = 0;
-  state.discardSelection = state.lastDiscardCards.slice();
-  refreshDiscardHints(state);
+  state.drkcd = 0;
   state.prompt = { kind: 'discard', reason: 'declarer' };
+  refreshDiscardHints(state);
   touch(state);
   return true;
 }

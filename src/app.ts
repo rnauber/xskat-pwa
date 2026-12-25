@@ -7,6 +7,7 @@ import {
   NULL_VALUES,
   RANK,
   TRUMP,
+  type Language,
   type Options,
 } from './engine/constants.ts';
 import { lowerCard, topTrumpCard } from './engine/cards.ts';
@@ -37,7 +38,7 @@ import {
   returnToDiscard,
   startSession,
   stepAI,
-  toggleDiscardCard,
+  swapDiscardCard,
   toggleSortForNull,
   type AnnounceChoice,
 } from './engine/engine.ts';
@@ -91,6 +92,7 @@ interface UiState {
   announce: AnnounceDraft;
   announceError: string | null;
   discardError: string | null;
+  discardPickedCard: number;
   toast: { text: string; kind: 'info' | 'success' | 'error'; until: number } | null;
   offline: boolean;
   updateReady: boolean;
@@ -191,6 +193,7 @@ function freshUi(): UiState {
     announce: { trumpf: 3, schneider: false, schwarz: false, ouvert: false, revolution: false, spitze: false },
     announceError: null,
     discardError: null,
+    discardPickedCard: -1,
     toast: null,
     offline: !navigator.onLine,
     updateReady: false,
@@ -294,7 +297,11 @@ function initAnnounceDraft(): void {
 function syncUiWithState(): void {
   const pk = promptKey(state);
   if (state.phase === 'announce' && ui.lastPhase !== 'announce') initAnnounceDraft();
-  if (state.phase === 'discard' && ui.lastPhase !== 'discard') ui.discardError = null;
+  if (state.phase === 'discard' && ui.lastPhase !== 'discard') {
+    ui.discardError = null;
+    ui.discardPickedCard = -1;
+  }
+  if (state.phase !== 'discard') ui.discardPickedCard = -1;
   if (pk !== ui.lastPromptKey) {
     ui.announceError = null;
     ui.discardError = null;
@@ -389,8 +396,27 @@ function schedule(): void {
 // View helpers
 // ---------------------------------------------------------------------------
 
-function lang() {
+function lang(): Language {
   return state.options.language;
+}
+
+function setLanguage(next: Language): void {
+  if (next !== 'de' && next !== 'en') return;
+  const currentFace = state.options.faceStyle;
+  const faceStyle = currentFace === 'JQK' && next === 'de'
+    ? 'BDK'
+    : currentFace === 'BDK' && next === 'en'
+      ? 'JQK'
+      : currentFace;
+  applyOptions(state, { language: next, faceStyle });
+}
+
+function syncDocumentLanguage(): void {
+  const L = lang();
+  document.documentElement.lang = L;
+  document.title = t(L, 'pageTitle');
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc) desc.setAttribute('content', t(L, 'pageDescription'));
 }
 
 function contractKnown(): boolean {
@@ -524,14 +550,18 @@ function renderTopbar(): string {
     : '<div class="topbar-status" aria-hidden="true"></div>';
   return `
     <header class="topbar">
-      <div class="brand" aria-label="XSkat 1.7.2">
+      <div class="brand" aria-label="XSkat 1.7.3">
         <span class="brand-name">XSKAT</span>
-        <span class="brand-version">1.7.2</span>
+        <span class="brand-version">1.7.3</span>
       </div>
       ${offline}
       <nav class="topbar-actions" aria-label="${esc(t(L, 'menu'))}">
         <button type="button" class="topbar-btn topbar-list-btn" data-action="open-list">${esc(t(L, 'menuList'))}</button>
         <button type="button" class="topbar-btn topbar-stats-btn" data-action="open-stats">${esc(t(L, 'menuStatistics'))}</button>
+        <div class="lang-switch" role="group" aria-label="${esc(t(L, 'optionsLanguage'))}">
+          <button type="button" class="lang-btn ${L === 'de' ? 'is-active' : ''}" data-action="set-language" data-language="de" aria-pressed="${L === 'de'}" lang="de" title="${esc(t(L, 'languageGerman'))}">DE</button>
+          <button type="button" class="lang-btn ${L === 'en' ? 'is-active' : ''}" data-action="set-language" data-language="en" aria-pressed="${L === 'en'}" lang="en" title="${esc(t(L, 'languageEnglish'))}">EN</button>
+        </div>
         <button type="button" class="topbar-btn topbar-menu-btn" data-action="open-menu">${esc(t(L, 'menu'))}</button>
       </nav>
     </header>
@@ -594,27 +624,27 @@ function renderOpponent(player: number): string {
       <div class="seat-card-wrap ${active ? 'is-marked' : ''}">${back}</div>
       <div class="talk-box ${talk ? 'is-visible' : ''}" aria-live="polite">${esc(talk)}</div>
       <div class="seat-title"><b>${esc(posLabel)}</b> <span>${esc(playerName(L, player))}</span></div>
-      <div class="seat-meta">${cardsLeft} ${esc(t(L, 'cards'))} · ${esc(t(L, 'score'))} ${esc(signed(playerScore(player)))}${dealer ? ` · ${esc(t(L, 'dealer'))}` : ''}</div>
+      <div class="seat-meta">
+        <span class="meta-item">${cardsLeft} ${esc(t(L, 'cards'))}</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="meta-item">${esc(t(L, 'score'))} ${esc(signed(playerScore(player)))}</span>
+        ${dealer ? `<span class="meta-sep" aria-hidden="true">·</span><span class="meta-item">${esc(t(L, 'dealer'))}</span>` : ''}
+      </div>
     </div>
   `;
 }
 
-function skatDisplay(): { cards: number[] | null; revealed: boolean; preview: boolean } {
+function skatDisplay(): { cards: number[] | null; revealed: boolean } {
   if (state.phase === 'discard') {
-    const sel = state.discardSelection;
-    return {
-      cards: [sel[0] ?? state.cards[30], sel[1] ?? state.cards[31]],
-      revealed: true,
-      preview: sel.length > 0,
-    };
+    return { cards: [state.cards[30], state.cards[31]], revealed: true };
   }
   if (state.phase === 'result') {
-    return { cards: state.prot1.skat[1], revealed: true, preview: false };
+    return { cards: state.prot1.skat[1], revealed: true };
   }
   if ((state.phase === 'announce' || state.phase === 'kontra') && state.spieler === 0 && !state.handsp && state.trumpf !== TRUMP.RAMSCH) {
-    return { cards: [state.cards[30], state.cards[31]], revealed: true, preview: false };
+    return { cards: [state.cards[30], state.cards[31]], revealed: true };
   }
-  return { cards: null, revealed: false, preview: false };
+  return { cards: null, revealed: false };
 }
 
 interface TrickView {
@@ -689,13 +719,15 @@ function renderCenter(): string {
   } else {
     const skat = skatDisplay();
     const cards = skat.cards;
+    const discardPhase = state.phase === 'discard' && state.prompt?.kind === 'discard';
+    const target = discardPhase ? (state.drkcd === 1 ? 1 : 0) : -1;
     const c0 = cards
       ? renderTableCard(cards[0], {
           size: 'md',
           faceStyle: state.options.faceStyle,
           deckStyle: state.options.deckStyle,
           language: L,
-          extraClass: skat.preview && state.discardSelection[0] !== undefined ? 'pc-preview-pick' : '',
+          extraClass: target === 0 ? 'pc-discard-target' : '',
         })
       : renderCardBack({ size: 'md' });
     const c1 = cards
@@ -704,7 +736,7 @@ function renderCenter(): string {
           faceStyle: state.options.faceStyle,
           deckStyle: state.options.deckStyle,
           language: L,
-          extraClass: skat.preview && state.discardSelection[1] !== undefined ? 'pc-preview-pick' : '',
+          extraClass: target === 1 ? 'pc-discard-target' : '',
         })
       : renderCardBack({ size: 'md' });
     cardsHtml = `<div class="skat-row" aria-label="${esc(t(L, 'skat'))}">${c0}${c1}</div>`;
@@ -731,9 +763,8 @@ function renderHand(): string {
     let action: 'play-card' | 'discard-card' | undefined;
     let disabled = true;
     if (isDiscard) {
-      const selected = state.discardSelection.includes(card);
-      if (selected) extra.push('is-selected');
-      if (state.options.hints && hints.has(card) && !selected) extra.push('is-hint');
+      if (state.options.hints && hints.has(card)) extra.push('is-hint');
+      if (ui.discardPickedCard === card) extra.push('is-picked');
       action = 'discard-card';
       disabled = false;
     } else if (isHumanTurn) {
@@ -786,7 +817,8 @@ function renderActionDock(): string {
     return '<div class="action-dock action-dock-quiet"></div>';
   }
   if (state.phase === 'discard' && p?.kind === 'discard') {
-    const n = state.discardSelection.length;
+    const pickedCount = Math.min(state.discardSwaps, 2);
+    const ready = state.discardSwaps >= 2;
     const hintCards = [state.hintcard[0], state.hintcard[1]].filter((c) => c >= 0);
     const hintText = state.options.hints && hintCards.length
       ? `<span class="hint-chip">${esc(t(L, 'discardHint'))}: ${hintCards.map((c) => esc(cardLabel(c))).join(', ')}</span>`
@@ -795,13 +827,12 @@ function renderActionDock(): string {
       <div class="action-dock discard-dock">
         <div class="discard-info">
           <b>${esc(t(L, 'discardTitle'))}</b>
-          <span class="discard-count">${esc(t(L, 'discardSelected', { n }))}</span>
+          <span class="discard-count ${ready ? 'is-ready' : ''}">${esc(t(L, 'discardPicked', { n: pickedCount }))}</span>
           ${hintText}
           ${ui.discardError ? `<span class="inline-error" role="alert">${esc(ui.discardError)}</span>` : ''}
         </div>
         <div class="discard-actions">
-          <button type="button" class="btn" data-action="discard-clear" ${n === 0 ? 'disabled' : ''}>${esc(t(L, 'cancel'))}</button>
-          <button type="button" class="btn btn-primary btn-lg" data-action="discard-done" ${n === 2 ? '' : 'disabled'}>${esc(t(L, 'discardDone'))}</button>
+          <button type="button" class="btn btn-primary btn-lg" data-action="discard-done" ${ready ? '' : 'disabled'}>${esc(t(L, 'discardDone'))}</button>
         </div>
       </div>`;
   }
@@ -861,7 +892,14 @@ function renderWelcome(): string {
   return modalShell(
     `
       <div class="welcome">
-        <div class="x11-title">X S K A T<span class="x11-version">1.7.2</span></div>
+        <div class="x11-title">X S K A T<span class="x11-version">1.7.3</span></div>
+        <div class="welcome-lang">
+          <span class="welcome-lang-label">${esc(t(L, 'optionsLanguage'))}</span>
+          <div class="segmented" role="group" aria-label="${esc(t(L, 'optionsLanguage'))}">
+            <button type="button" class="seg-btn ${L === 'de' ? 'is-selected' : ''}" data-action="set-language" data-language="de" aria-pressed="${L === 'de'}" lang="de">${esc(t(L, 'languageGerman'))}</button>
+            <button type="button" class="seg-btn ${L === 'en' ? 'is-selected' : ''}" data-action="set-language" data-language="en" aria-pressed="${L === 'en'}" lang="en">${esc(t(L, 'languageEnglish'))}</button>
+          </div>
+        </div>
         <div class="eyebrow">${esc(t(L, 'welcomeEyebrow'))}</div>
         <div class="inset welcome-info">
           <p class="welcome-body">${esc(t(L, 'welcomeBody'))}</p>
@@ -1008,7 +1046,7 @@ function renderRamschOfferModal(): string {
         <div class="eyebrow">${esc(t(L, 'ramschOfferTitle'))} · ${step + 1}/3</div>
         <h2>${esc(t(L, 'ramschOfferTitle'))}</h2>
         <p>${esc(t(L, 'ramschOfferBody'))}</p>
-        <div class="offer-order" aria-label="Schieberamsch order">
+        <div class="offer-order" aria-label="${esc(t(L, 'schieberOrder'))}">
           ${order.map((p, i) => {
             const log = state.schieberLog[i];
             return `<span class="offer-step ${i === step ? 'is-current' : ''} ${log ? 'is-done' : ''}">${esc(playerName(L, p))}${log ? ` · ${log.action === 'push' ? '↷' : '✓'}` : ''}</span>`;
@@ -1210,10 +1248,17 @@ function renderMenuOverlay(): string {
   const appItems: string[] = [];
   if (ui.installAvailable && !ui.standalone) appItems.push(item('menu-install', t(L, 'menuInstall')));
   return modalShell(
-    `<div class="x11-title">X S K A T<span class="x11-version">1.7.2</span></div>
+    `<div class="x11-title">X S K A T<span class="x11-version">1.7.3</span></div>
      <div class="menu-copyright inset">
        <div>${esc(t(L, 'aboutCopyright'))}</div>
        <div>${esc(t(L, 'aboutVersion'))}</div>
+     </div>
+     <div class="menu-lang-row">
+       <span class="menu-section-label">${esc(t(L, 'optionsLanguage'))}</span>
+       <div class="segmented" role="group" aria-label="${esc(t(L, 'optionsLanguage'))}">
+         <button type="button" class="seg-btn ${L === 'de' ? 'is-selected' : ''}" data-action="set-language" data-language="de" aria-pressed="${L === 'de'}" lang="de">${esc(t(L, 'languageGerman'))}</button>
+         <button type="button" class="seg-btn ${L === 'en' ? 'is-selected' : ''}" data-action="set-language" data-language="en" aria-pressed="${L === 'en'}" lang="en">${esc(t(L, 'languageEnglish'))}</button>
+       </div>
      </div>
      <div class="menu-section-label">${esc(t(L, 'menuSectionGame'))}</div>
      <div class="menu-list">${gameItems.join('')}</div>
@@ -1250,8 +1295,8 @@ function renderOptionsOverlay(): string {
     { value: 2, label: t(L, 'optionsSpeedSlow') },
   ]);
   const language = segmented('language', o.language, [
-    { value: 'de', label: 'Deutsch' },
-    { value: 'en', label: 'English' },
+    { value: 'de', label: t(L, 'languageGerman') },
+    { value: 'en', label: t(L, 'languageEnglish') },
   ]);
   const deck = segmented('deckStyle', o.deckStyle, [
     { value: 'german', label: t(L, 'deckGerman') },
@@ -1491,7 +1536,7 @@ function renderStatsPoints(): string {
           </tfoot>
         </table>
       </div>
-      <p class="muted small stats-hint">${esc(ui.statResolution === 2 ? 'Single scores 0–120 (1 and 119 hidden as in XSkat)' : ui.statResolution === 1 ? 'Ranges of 10 points' : 'Ranges 0–30, 31–60, 61–89, 90–118, 120')}</p>
+      <p class="muted small stats-hint">${esc(t(L, ui.statResolution === 2 ? 'statsHintFine' : ui.statResolution === 1 ? 'statsHint10' : 'statsHint30'))}</p>
     </div>`;
 }
 
@@ -1802,7 +1847,7 @@ function renderAboutOverlay(): string {
          <div class="about-links">
            <a href="https://github.com/rnauber/xskat-android" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aboutSource'))} ↗</a>
            <a href="https://github.com/dm3jan/xskat" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aboutX11Source'))} ↗</a>
-           <a href="https://commons.wikimedia.org/wiki/Category:German_Skat_cards_(set_by_Mfrasca)" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aboutDeckSource'))} ↗</a>
+           <a href="https://commons.wikimedia.org/wiki/Category:German_Skat_cards_(SVG_set_by_Mfrasca)" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aboutDeckSource'))} ↗</a>
          </div>
        </section>
        <section class="about-section inset">
@@ -1858,6 +1903,32 @@ function renderPwaStrip(): string {
 function render(): void {
   const app = document.getElementById('app');
   if (!app) return;
+
+  // Settings dialogs re-render the whole app; keep the open dialog's scroll
+  // position and the focused control so selecting an option never makes the
+  // dialog jump or wiggle.
+  const oldPanel = app.querySelector<HTMLElement>('.modal-panel');
+  const oldLayer = app.querySelector<HTMLElement>('.modal-layer');
+  const oldPanelClass = oldPanel?.className ?? '';
+  const panelScrollTop = oldPanel?.scrollTop ?? 0;
+  const panelScrollLeft = oldPanel?.scrollLeft ?? 0;
+  const layerScrollTop = oldLayer?.scrollTop ?? 0;
+  const active = document.activeElement instanceof HTMLElement && app.contains(document.activeElement)
+    ? document.activeElement
+    : null;
+  const focusScope = active?.closest('.modal-panel') ? 'modal' : active?.closest('.topbar') ? 'topbar' : active ? 'app' : null;
+  const focusKey = active
+    ? {
+        action: active.dataset.action ?? '',
+        field: active.dataset.field ?? '',
+        value: active.dataset.value ?? '',
+        language: active.dataset.language ?? '',
+        delta: active.dataset.delta ?? '',
+        card: active.dataset.card ?? '',
+      }
+    : null;
+
+  syncDocumentLanguage();
   const strip = renderPwaStrip();
   const html = `
     <div class="app-shell ${ui.standalone ? 'is-standalone' : ''} ${strip ? 'has-strip' : ''}">
@@ -1869,6 +1940,34 @@ function render(): void {
     </div>
   `;
   app.innerHTML = html;
+
+  const newPanel = app.querySelector<HTMLElement>('.modal-panel');
+  const newLayer = app.querySelector<HTMLElement>('.modal-layer');
+  if (newPanel && newPanel.className === oldPanelClass) {
+    newPanel.scrollTop = panelScrollTop;
+    newPanel.scrollLeft = panelScrollLeft;
+    if (newLayer) newLayer.scrollTop = layerScrollTop;
+  }
+
+  if (focusScope && focusKey?.action) {
+    const scope = focusScope === 'modal'
+      ? newPanel
+      : focusScope === 'topbar'
+        ? app.querySelector<HTMLElement>('.topbar')
+        : app;
+    if (scope) {
+      for (const el of scope.querySelectorAll<HTMLElement>('[data-action]')) {
+        if ((el.dataset.action ?? '') !== focusKey.action) continue;
+        if ((el.dataset.field ?? '') !== focusKey.field) continue;
+        if ((el.dataset.value ?? '') !== focusKey.value) continue;
+        if ((el.dataset.language ?? '') !== focusKey.language) continue;
+        if ((el.dataset.delta ?? '') !== focusKey.delta) continue;
+        if ((el.dataset.card ?? '') !== focusKey.card) continue;
+        el.focus({ preventScroll: true });
+        break;
+      }
+    }
+  }
   ui.dealFlash = false;
 }
 
@@ -1879,7 +1978,7 @@ function render(): void {
 function applyOptionField(field: string, rawValue: string): void {
   const boolVal = rawValue === '1' || rawValue === 'true';
   if (field === 'language') {
-    applyOptions(state, { language: rawValue as Options['language'] });
+    setLanguage(rawValue === 'de' ? 'de' : 'en');
     return;
   }
   if (field === 'deckStyle') {
@@ -1966,6 +2065,11 @@ function handleAction(action: string, el: HTMLElement): void {
     case 'open-menu':
       openOverlay('menu');
       return;
+    case 'set-language':
+      setLanguage(el.dataset.language === 'de' ? 'de' : 'en');
+      saveState();
+      render();
+      return;
     case 'open-log':
       ui.logSort = false;
       openOverlay('log');
@@ -2005,17 +2109,14 @@ function handleAction(action: string, el: HTMLElement): void {
       return;
     case 'discard-card': {
       const card = Number(el.dataset.card);
-      if (toggleDiscardCard(state, card)) {
+      const pickedUp = swapDiscardCard(state, card);
+      if (pickedUp !== null) {
         ui.discardError = null;
+        ui.discardPickedCard = pickedUp;
         afterEngineChange();
       }
       return;
     }
-    case 'discard-clear':
-      state.discardSelection = [];
-      ui.discardError = null;
-      render();
-      return;
     case 'discard-done': {
       const err = confirmDiscard(state);
       if (err === 'jack') {
@@ -2121,7 +2222,6 @@ function handleAction(action: string, el: HTMLElement): void {
       openOverlay('log');
       return;
     case 'menu-new-game':
-      ui.overlay = 'options';
       ui.confirm = 'new-game';
       render();
       return;
@@ -2301,9 +2401,13 @@ function onKeyDown(event: KeyboardEvent): void {
     if (index >= 0) {
       const hand = visibleHandCards();
       const card = hand[index];
-      if (card !== undefined && toggleDiscardCard(state, card)) {
-        ui.discardError = null;
-        afterEngineChange();
+      if (card !== undefined) {
+        const pickedUp = swapDiscardCard(state, card);
+        if (pickedUp !== null) {
+          ui.discardError = null;
+          ui.discardPickedCard = pickedUp;
+          afterEngineChange();
+        }
       }
     }
   }
@@ -2406,6 +2510,11 @@ function registerServiceWorker(): void {
 
 function handleUrlParams(): void {
   const params = new URLSearchParams(window.location.search);
+  const requestedLanguage = params.get('lang');
+  if (requestedLanguage === 'de' || requestedLanguage === 'en') {
+    setLanguage(requestedLanguage);
+    saveState();
+  }
   if (params.get('open') === 'stats') {
     ui.overlay = 'stats';
     ui.statsTab = 'points';
