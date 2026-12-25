@@ -59,7 +59,9 @@ traditional German / Altenburger-style Skat deck. Files used in this repository:
 **Changes made for the PWA:** the Commons SVG cards were fetched as 500-pixel-wide
 PNG thumbnails (transparent background preserving the card outline) and renamed
 to the PWA's suit/rank keys; the four sixes from the 36-card set were omitted
-because Skat uses 32 cards. No artwork content was otherwise altered.
+because Skat uses 32 cards. No artwork content was otherwise altered; the web UI
+overlays HTML/CSS rank-and-suit corner badges at render time without changing the
+PNG files.
 
 **ShareAlike:** the adapted German card images in `src/assets/cards/german/` remain
 licensed under CC BY-SA 3.0; you may reuse/remix them under that licence with

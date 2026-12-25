@@ -171,7 +171,7 @@ p {
 }
 
 .app-shell.has-strip {
-  --strip-h: 32px;
+  --strip-h: 42px;
 }
 
 /* Menu / status bar */
@@ -180,8 +180,8 @@ p {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  min-height: 36px;
-  padding: 4px 8px;
+  min-height: 44px;
+  padding: 5px 10px;
   background: var(--x-bg);
   color: var(--x-black);
   border-bottom: 1px solid var(--x-black);
@@ -245,13 +245,13 @@ p {
 }
 
 .topbar-btn {
-  min-height: 26px;
-  padding: 5px 10px 4px;
+  min-height: 32px;
+  padding: 6px 11px 5px;
   border: 0;
   border-radius: 0;
   background: var(--x-bg);
   color: var(--x-black);
-  font: 400 15px/1 var(--x-font);
+  font: 400 20px/1 var(--x-font-large);
   cursor: pointer;
   box-shadow: var(--x-bevel);
   white-space: nowrap;
@@ -263,7 +263,7 @@ p {
 
 .topbar-btn:active {
   box-shadow: var(--x-bevel-down);
-  padding: 6px 9px 3px 11px;
+  padding: 7px 10px 4px 12px;
 }
 
 .topbar-btn:focus-visible {
@@ -312,17 +312,17 @@ p {
   width: 100%;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 4px clamp(6px, 1.6vw, 16px) 10px;
+  align-items: stretch;
+  padding: 6px clamp(8px, 1.8vw, 20px) 12px;
 }
 
 .table {
   position: relative;
   width: 100%;
-  max-width: 1000px;
+  max-width: 1100px;
   display: flex;
   flex-direction: column;
-  padding: 4px 4px 6px;
+  padding: 4px 6px 6px;
   background: var(--x-bg);
   color: var(--x-black);
   border: 0;
@@ -340,8 +340,8 @@ p {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  min-height: 22px;
-  padding: 0 4px 2px;
+  min-height: 28px;
+  padding: 0 6px 4px;
   font-size: 15px;
   line-height: 1.25;
 }
@@ -357,18 +357,20 @@ p {
 }
 
 .topline-contract {
-  font-weight: 700;
+  font-family: var(--x-font-large);
+  font-weight: 400;
+  font-size: 20px;
   text-align: center;
   white-space: nowrap;
 }
 
 .table-grid {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(0, 300px) minmax(150px, 1fr);
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 390px) minmax(180px, 1fr);
   grid-template-areas: "left center right";
   align-items: start;
   justify-items: center;
-  gap: 0 8px;
+  gap: 0 12px;
 }
 
 /* Opponents */
@@ -376,9 +378,9 @@ p {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
-  max-width: 240px;
+  max-width: 280px;
   padding: 0;
   text-align: center;
   background: transparent;
@@ -426,12 +428,13 @@ p {
 }
 
 .talk-box {
-  width: 94px;
-  min-height: 22px;
-  line-height: 18px;
-  padding: 2px 4px;
-  font-size: 15px;
-  font-weight: 700;
+  width: 140px;
+  min-height: 26px;
+  line-height: 22px;
+  padding: 2px 5px;
+  font-family: var(--x-font-large);
+  font-size: 20px;
+  font-weight: 400;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -447,12 +450,20 @@ p {
 }
 
 .seat-title {
-  font-size: 15px;
+  font-size: 20px;
   line-height: 1.2;
   white-space: nowrap;
 }
 
 .seat-title b {
+  font-family: var(--x-font-large);
+  font-weight: 400;
+  font-size: 20px;
+}
+
+.seat-title span {
+  font-family: var(--x-font);
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -461,8 +472,8 @@ p {
 }
 
 .seat-meta {
-  font-size: 13px;
-  line-height: 1.3;
+  font-size: 15px;
+  line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -472,16 +483,16 @@ p {
 /* Centre stage: either Skat or the current trick, as in XSkat X11 */
 .table-center {
   grid-area: center;
-  --stage-w: 88px;
+  --stage-w: clamp(96px, 9vw, 124px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 7px;
+  gap: 8px;
   width: 100%;
   min-width: 0;
-  padding-top: 34px;
-  min-height: 196px;
+  padding-top: 28px;
+  min-height: 280px;
 }
 
 .skat-row,
@@ -489,7 +500,7 @@ p {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   line-height: 0;
 }
 
@@ -523,12 +534,20 @@ p {
 }
 
 .center-caption {
-  max-width: 470px;
-  min-height: 18px;
+  max-width: 560px;
+  min-height: 2.6em;
   text-align: center;
   font-size: 15px;
   line-height: 1.3;
   padding: 0 2px;
+}
+
+.center-caption.is-empty {
+  visibility: hidden;
+}
+
+.table.phase-discard .center-caption {
+  min-height: 2.7em;
 }
 
 /* Action dock */
@@ -537,15 +556,21 @@ p {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
-  min-height: 44px;
-  margin-top: 4px;
-  padding: 6px 4px 4px;
+  gap: 10px;
+  min-height: 58px;
+  margin-top: 8px;
+  padding: 8px 6px 6px;
   text-align: center;
 }
 
-.action-dock > .btn {
-  min-width: 88px;
+.action-dock > .btn,
+.discard-dock .btn {
+  min-width: 104px;
+  min-height: 44px;
+  padding: 8px 12px 7px;
+  font-family: var(--x-font-large);
+  font-size: 20px;
+  font-weight: 400;
 }
 
 .action-dock-quiet {
@@ -580,7 +605,7 @@ p {
 
 .discard-count,
 .hint-chip {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .hint-chip {
@@ -709,9 +734,9 @@ p {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  min-height: 20px;
+  min-height: 22px;
   padding: 0 4px 3px;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.3;
 }
 
@@ -727,14 +752,14 @@ p {
 }
 
 .hand-cards {
-  --hand-w: 88px;
-  --hand-gap: 8px;
+  --hand-w: clamp(80px, 8.2vw, 102px);
+  --hand-gap: clamp(4px, 0.55vw, 6px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: var(--hand-gap);
-  min-height: calc(var(--hand-w) * 138 / 88 + 16px);
-  padding: 15px 2px 2px;
+  min-height: calc(var(--hand-w) * 138 / 88 + 22px);
+  padding: 18px 2px 4px;
   overflow: visible;
 }
 
@@ -828,7 +853,7 @@ p {
 }
 
 .pc-opp {
-  --pc-w: 88px;
+  --pc-w: 112px;
 }
 
 /* Size overrides must follow .pc-md so hand and stage scaling wins. */
@@ -934,18 +959,61 @@ p {
 }
 
 .fc-rank {
-  font-family: var(--x-font);
-  font-weight: 700;
-  font-size: calc(var(--pc-w) * 0.2);
+  font-family: var(--x-font-large);
+  font-weight: 400;
+  font-size: clamp(11px, calc(var(--pc-w) * 0.2), 22px);
   line-height: 0.92;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
 }
 
 .fc-corner-suit {
   display: block;
-  width: calc(var(--pc-w) * 0.125);
-  height: calc(var(--pc-w) * 0.125);
+  width: calc(var(--pc-w) * 0.15);
+  height: calc(var(--pc-w) * 0.15);
   margin-top: calc(var(--pc-w) * 0.03);
+}
+
+/* High-contrast corner badge on the detailed German card art. */
+.gi {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 3px 1px;
+  background: #ffffff;
+  border: 1.5px solid #111111;
+  border-radius: 3px;
+  color: #000000;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.gi b {
+  font-family: var(--x-font-large);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+
+.gi-suit {
+  width: calc(var(--pc-w) * 0.15);
+  height: calc(var(--pc-w) * 0.15);
+  fill: currentColor;
+}
+
+.gi-tl {
+  top: 3%;
+  left: 3%;
+}
+
+.gi-br {
+  bottom: 3%;
+  right: 3%;
+  transform: rotate(180deg);
 }
 
 .fc-corner-suit svg {
@@ -1080,14 +1148,14 @@ p {
   top: 10px;
   right: 10px;
   z-index: 3;
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: var(--x-bg);
   color: var(--x-black);
-  font: 700 15px/1 var(--x-font);
+  font: 400 20px/1 var(--x-font-large);
   cursor: pointer;
   box-shadow: var(--x-bevel);
 }
@@ -1121,7 +1189,7 @@ p {
 }
 
 .modal-panel h2 {
-  font: 700 15px/1.3 var(--x-font);
+  font: 400 20px/1.3 var(--x-font-large);
   letter-spacing: 0.02em;
   color: var(--x-black);
 }
@@ -2361,13 +2429,20 @@ p {
 }
 
 /* Responsive: tablet / phone keeps X11 styling but fits the hand and dialogs */
+@media (min-width: 721px) {
+  .table-grid {
+    margin-top: auto;
+    margin-bottom: 0;
+  }
+
+  .action-dock:not(.action-dock-quiet) {
+    margin-top: auto;
+  }
+}
+
 @media (max-width: 900px) {
   body {
     -webkit-font-smoothing: antialiased;
-  }
-
-  .topbar-status {
-    font-size: 13px;
   }
 
   .table {
@@ -2375,22 +2450,90 @@ p {
   }
 
   .table-grid {
-    grid-template-columns: minmax(120px, 1fr) minmax(0, 270px) minmax(120px, 1fr);
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 320px) minmax(140px, 1fr);
+    gap: 0 8px;
   }
 
   .table-center {
-    --stage-w: 82px;
-    padding-top: 30px;
+    --stage-w: clamp(84px, 11vw, 100px);
+    padding-top: 20px;
+    min-height: 228px;
   }
 
   .pc-opp,
   .pc-back.pc-opp {
-    --pc-w: 82px;
+    --pc-w: 96px;
   }
 
   .hand-cards {
-    --hand-w: clamp(58px, 8.6vw, 82px);
+    --hand-w: clamp(58px, 8.8vw, 88px);
     --hand-gap: clamp(2px, 0.7vw, 6px);
+  }
+}
+
+/* Portrait tablets (e.g. iPad 768×1024) have height to spare: use the larger
+   two-row full-face hand and scale the table cards up instead of leaving the
+   single 10-card row tiny. Short/wide tablet viewports keep the rules above. */
+@media (min-width: 721px) and (max-width: 900px) and (min-height: 850px) {
+  .table-grid {
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 360px) minmax(140px, 1fr);
+    gap: 0 10px;
+  }
+
+  .table-center {
+    --stage-w: clamp(100px, 13vw, 116px);
+    padding-top: 26px;
+    min-height: 270px;
+  }
+
+  .pc-opp,
+  .pc-back.pc-opp {
+    --pc-w: clamp(96px, 12.5vw, 112px);
+  }
+
+  .seat {
+    gap: 5px;
+  }
+
+  .talk-box {
+    width: 130px;
+  }
+
+  .seat-title span {
+    display: block;
+    font-size: 15px;
+  }
+
+  .seat-title span::before {
+    content: "";
+  }
+
+  .seat-meta {
+    white-space: normal;
+  }
+
+  .hand-cards {
+    --hand-w: clamp(86px, 12.5vw, 104px);
+    display: grid;
+    grid-template-columns: repeat(5, var(--hand-w));
+    align-items: end;
+    justify-content: center;
+    gap: 14px 8px;
+    min-height: 0;
+    padding: 16px 2px 4px;
+  }
+
+  .pc-hand {
+    margin-left: 0;
+  }
+
+  .pc-hand:hover:not(:disabled) {
+    transform: translateY(-7px);
+  }
+
+  .pc-hand.is-selected,
+  .pc-hand.is-selected:hover {
+    transform: translateY(-12px);
   }
 }
 
@@ -2402,13 +2545,13 @@ p {
   .topbar {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 6px;
-    min-height: 38px;
+    min-height: 44px;
     padding: 4px 6px;
     padding-top: max(4px, env(safe-area-inset-top));
   }
 
   .brand-name {
-    font-size: 17px;
+    font-size: 20px;
     letter-spacing: 0.03em;
   }
 
@@ -2422,13 +2565,13 @@ p {
 
   .topbar-actions {
     grid-column: 3;
-    gap: 4px;
+    gap: 5px;
   }
 
   .topbar-btn {
-    min-height: 28px;
-    padding: 5px 8px 4px;
-    font-size: 15px;
+    min-height: 34px;
+    padding: 6px 9px 5px;
+    font-size: 20px;
   }
 
   .topbar-stats-btn {
@@ -2468,7 +2611,7 @@ p {
   }
 
   .table {
-    min-height: calc(100dvh - 47px - var(--strip-h));
+    min-height: calc(100dvh - 45px - var(--strip-h) - 8px);
     padding: 2px 2px 2px;
   }
 
@@ -2489,17 +2632,17 @@ p {
     grid-template-areas:
       "left right"
       "center center";
-    gap: 6px 8px;
+    gap: 4px 8px;
   }
 
   .seat {
     max-width: 100%;
-    gap: 2px;
+    gap: 3px;
   }
 
   .pc-opp,
   .pc-back.pc-opp {
-    --pc-w: 58px;
+    --pc-w: clamp(56px, min(16.5vw, 7.8vh), 72px);
   }
 
   .seat-card-wrap.is-marked::before {
@@ -2513,48 +2656,81 @@ p {
   }
 
   .talk-box {
-    width: 86px;
-    min-height: 20px;
-    line-height: 17px;
-    font-size: 15px;
+    width: 112px;
+    min-height: 24px;
+    line-height: 20px;
+    font-size: 20px;
   }
 
   .seat-title {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .seat-title span {
+    display: block;
     font-size: 15px;
   }
 
+  .seat-title span::before {
+    content: "";
+  }
+
   .seat-meta {
-    font-size: 13px;
+    font-size: 15px;
     white-space: normal;
   }
 
   .table-center {
-    --stage-w: clamp(66px, 18vw, 86px);
-    padding-top: 2px;
+    --stage-w: clamp(80px, min(25vw, 11.5vh), 108px);
+    padding-top: 0;
     gap: 5px;
     min-height: 0;
   }
 
   .center-caption {
-    font-size: 13px;
-    min-height: 16px;
+    max-width: 100%;
+    font-size: 15px;
+    min-height: 2.2em;
+  }
+
+  .table.phase-discard .center-caption {
+    min-height: 2.7em;
   }
 
   .action-dock {
-    min-height: 42px;
+    min-height: 56px;
     margin-top: 6px;
-    padding: 4px 2px 2px;
+    padding: 6px 2px 2px;
+  }
+
+  .action-dock > .btn,
+  .discard-dock .btn {
+    min-width: 96px;
+    min-height: 46px;
+    font-size: 20px;
+  }
+
+  .discard-dock .btn {
+    min-width: 84px;
+  }
+
+  .action-dock-quiet {
+    min-height: 4px;
+    margin-top: 0;
+    padding: 0;
   }
 
   .discard-dock {
-    gap: 8px;
+    gap: 6px;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 2px;
+    min-height: 52px;
+    padding: 2px 2px;
   }
 
   .discard-info {
-    flex: 1 1 150px;
+    flex: 1 1 120px;
   }
 
   .btn {
@@ -2572,35 +2748,32 @@ p {
   }
 
   .hand-cards {
-    --hand-w: clamp(48px, 13.6vw, 64px);
-    gap: 0;
-    padding: 11px 1px 2px;
-    min-height: calc(var(--hand-w) * 138 / 88 + 13px);
+    --hand-w: clamp(52px, min(16.5vw, 7.6vh), 72px);
+    display: grid;
+    grid-template-columns: repeat(5, var(--hand-w));
+    align-items: end;
+    justify-content: center;
+    gap: 8px 4px;
+    min-height: 0;
+    padding: 12px 2px 2px;
   }
 
   .pc-hand {
-    margin-left: calc(var(--hand-w) * -0.36);
-  }
-
-  .pc-hand:first-child {
     margin-left: 0;
   }
 
   .pc-hand:hover:not(:disabled) {
-    transform: translateY(-7px);
+    transform: translateY(-6px);
   }
 
-  .pc-hand.is-selected {
-    transform: translateY(-12px);
-  }
-
+  .pc-hand.is-selected,
   .pc-hand.is-selected:hover {
-    transform: translateY(-12px);
+    transform: translateY(-11px);
   }
 
   .hand-zone {
     margin-top: auto;
-    padding-top: 8px;
+    padding-top: 4px;
   }
 
   /* Dialogs centred like Motif, scrollable on phones */
@@ -2622,16 +2795,40 @@ p {
   .modal-close {
     top: 7px;
     right: 7px;
+    width: 34px;
+    height: 34px;
   }
 
   .modal-head {
-    padding-right: 32px;
+    padding-right: 42px;
     margin-bottom: 8px;
   }
 
   .x11-title {
-    font-size: 17px;
-    letter-spacing: 0.1em;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+  }
+
+  .fc-rank {
+    font-family: var(--x-font);
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .gi {
+    padding: 1px 2px;
+    border-width: 1px;
+  }
+
+  .gi b {
+    font-family: var(--x-font);
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .gi-suit {
+    width: 11px;
+    height: 11px;
   }
 
   .x11-version {
@@ -2728,8 +2925,15 @@ p {
 }
 
 @media (max-width: 370px) {
+  .topbar {
+    gap: 4px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
   .brand-name {
-    font-size: 15px;
+    font-size: 20px;
+    letter-spacing: 0;
   }
 
   .topbar-btn {
@@ -2738,23 +2942,84 @@ p {
   }
 
   .hand-cards {
-    --hand-w: 47px;
-  }
-
-  .pc-hand {
-    margin-left: calc(var(--hand-w) * -0.4);
+    --hand-w: clamp(52px, min(17.2vw, 8.2vh), 68px);
+    gap: 10px 3px;
   }
 
   .seat-title {
-    font-size: 13px;
+    font-size: 20px;
   }
 
   .seat-meta {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .talk-box {
-    width: 76px;
+    width: 100px;
+  }
+}
+
+@media (max-width: 720px) and (max-height: 780px) {
+  .table-grid {
+    gap: 2px 8px;
+  }
+
+  .seat {
+    gap: 2px;
+  }
+
+  .seat-title {
+    line-height: 1;
+  }
+
+  .seat-title span {
+    font-size: 13px;
+  }
+
+  .talk-box {
+    min-height: 24px;
+    line-height: 20px;
+  }
+
+  .pc-opp,
+  .pc-back.pc-opp {
+    --pc-w: clamp(54px, min(16.5vw, 7.3vh), 70px);
+  }
+
+  .table-center {
+    --stage-w: clamp(78px, min(25vw, 10.9vh), 104px);
+    gap: 3px;
+  }
+
+  .center-caption {
+    min-height: 2.2em;
+  }
+
+  .table.phase-discard .center-caption {
+    min-height: 2.7em;
+  }
+
+  .action-dock {
+    min-height: 52px;
+    margin-top: 4px;
+    padding: 4px 2px 2px;
+  }
+
+  .action-dock-quiet {
+    min-height: 4px;
+    margin-top: 0;
+    padding: 0;
+  }
+
+  .hand-cards {
+    --hand-w: clamp(50px, min(17.8vw, 7.2vh), 68px);
+    gap: 8px 4px;
+    padding-top: 12px;
+  }
+
+  .pc-hand.is-selected,
+  .pc-hand.is-selected:hover {
+    transform: translateY(-8px);
   }
 }
 

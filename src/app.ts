@@ -711,7 +711,7 @@ function renderCenter(): string {
   }
   ui.prevTrickCards = nextPrev;
   const cap = centerCaption();
-  return `<div class="table-center">${cardsHtml}${cap ? `<div class="center-caption" aria-live="polite">${esc(cap)}</div>` : ''}</div>`;
+  return `<div class="table-center">${cardsHtml}<div class="center-caption ${cap ? '' : 'is-empty'}" aria-live="polite">${esc(cap)}</div></div>`;
 }
 
 function visibleHandCards(): number[] {

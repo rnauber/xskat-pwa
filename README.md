@@ -7,12 +7,13 @@ styled after the **original X11 program** (XSkat 4.0) and based on
 port.
 
 > **X11 Edition rework (1.7.2):** flat `#cccccc` grey table, Motif 3D bevels,
-> the original X11 `9x15` / `10x20` bitmap typefaces, red player marks, castle
-> card back, unified Skat/trick stage, `Rearhand`/`Forehand` seats, and a German
-> **Altenburger-style** deck by Gunter Gerhardt (free CC BY-SA 3.0) as the default
-> hand. Usability features — responsive phone layout, touch-sized buttons, hints,
-> clear error messages, keyboard play, dialogs, PWA install and offline mode —
-> are retained.
+> the original X11 `9x15` / `10x20` bitmap typefaces in a larger, more readable
+> hierarchy, red player marks, castle card back, unified Skat/trick stage,
+> `Rearhand`/`Forehand` seats, and a German **Altenburger-style** deck by Gunter
+> Gerhardt (free CC BY-SA 3.0) as the default hand. Usability features —
+> responsive phone layout with a two-row full-face hand, touch-sized buttons,
+> hints, clear error messages, keyboard play, dialogs, PWA install and offline
+> mode — are retained.
 
 > Modified for the web as **XSkat PWA** by **Dr. Richard Nauber** with the
 > **omp harness / DeepSeek V4.1 Flash** on **2026-12-25**. Not affiliated with the
@@ -62,13 +63,24 @@ standalone display and offline service worker are included.
 | Centred Motif dialogs (menu, hand/skat, declaration, result, replay, options) | All overlays restyled as grey 3D-bevel dialogs; menu mirrors X11 sections and wording |
 | Original X11 German cards were ASS Altenburger images used with permission | Free **Gunter Gerhardt German Skat deck** (CC BY-SA 3.0), Altenburger-style; original ASS Altenburger artwork is copyrighted and not included |
 
-**Kept usability improvements:** responsive 390×844 phone layout with overlapping
-thumb-friendly hand, 38–42 px touch targets, clearly dimmed illegal cards, red
-hint highlight + hint line, `Back to Skat` undo, confirmation dialogs, readable
-errors, live scores/contract/card counts, trick winner + points caption, tap/button
-collect with optional auto-collect timer, keyboard shortcuts (`1–9/0`, `Space`,
-`Esc`), scrollable dialogs/tables on phones, autosave/resume, PWA install and
-offline play.
+**Readability pass (web port):** the table uses the 20 px X11 large face for the
+contract line, seat roles, table talk, bid/action buttons and top bar; cards scale
+with the window (hand up to 102 px wide, opponent backs 112 px, stage 124 px).
+The German deck gets high-contrast HTML/CSS rank-and-suit corner badges drawn over
+the detailed card art (the PNG artwork itself is unchanged). On phones ≤ 720 px the
+hand switches to **two rows of five full-face cards** instead of overlapping cards,
+with the same 20 px X11 large buttons and labels; compact short-screen rules keep
+the complete table, controls and ten-card hand inside 390×844 with the install
+strip visible and inside 360×740 with the strip dismissed. Portrait tablets
+(721–900 px wide, ≥ 850 px tall, e.g. 768×1024) also use the two-row hand and
+scale the table cards up.
+
+**Kept usability improvements:** responsive phone layout with 44+ px primary
+touch targets, clearly dimmed illegal cards, red hint highlight + hint line,
+`Back to Skat` undo, confirmation dialogs, readable errors, live scores/contract/
+card counts, trick winner + points caption, tap/button collect with optional
+auto-collect timer, keyboard shortcuts (`1–9/0`, `Space`, `Esc`), scrollable
+dialogs/tables on phones, autosave/resume, PWA install and offline play.
 
 ---
 
@@ -242,12 +254,14 @@ pass-out, auction assignment, declarer validation/Hand-only/Null overbid;
 human pickup, Jack rejection and AI offers; Kontra/Re/Konre prompts (random and
 crafted); 300+ simulated rounds with 120-point conservation and option mixes.
 
-Browser smoke on the production preview verified in Chromium: desktop 1100×800 and
-phone 390×844, X11 welcome/menu dialogs, German Altenburger-style hand, French
-4-colour X11 cards, discard/undo, announcement dialog, trick row/winner caption,
-result dialog, log, stats, options, About, replay, menu, Keyboard `1`/`Space`,
-mobile fit (no horizontal overflow; hand bottom inside 844 px viewport), PWA cache
-and cold offline reload.
+Browser smoke on the production preview verified in Chromium: desktop 1440×900,
+portrait tablet 768×1024 and phones 390×844 / 360×740; X11 welcome/menu/options
+dialogs; German Altenburger-style hand with corner badges and French X11 cards;
+pick-up/discard and live Skat preview; announcement, declaration, trick row/winner
+caption, take-trick button and result dialogs; log, list, statistics, last-trick
+overlay; fast AI bidding/play for both human and AI declarers through complete
+games; settings persistence; mobile fit (no horizontal overflow, full two-row hand
+and controls inside the viewport); PWA cache and cold offline reload.
 
 ---
 

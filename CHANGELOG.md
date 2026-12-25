@@ -10,6 +10,8 @@ X11 Edition rework — visual and asset overhaul toward the original X11 XSkat 4
 - Default **German deck in Altenburger style**: Gunter Gerhardt's freely licensed
   German Skat cards (CC BY-SA 3.0, Wikimedia Commons), 32 cards as high-resolution
   PNGs. Original ASS Altenburger artwork is copyrighted and not included.
+- High-contrast HTML/CSS rank-and-suit corner badges overlaid on the German card
+  art for faster at-a-glance reading (the card PNGs are unmodified).
 - X11 French / Tournament decks: original X11 court bitmaps (mirrored to
   double-ended cards), four-corner rank indices, exact X11 pip placement tables
   and the X11 four-colour / two-colour palettes.
@@ -26,9 +28,14 @@ X11 Edition rework — visual and asset overhaul toward the original X11 XSkat 4
   buttons with red focus/pressed mark, square dialogs with black borders, X11
   bitmap-font hierarchy, `Rearhand`/`Forehand` (`Hinterhand`/`Vorhand`) seats and
   red corner brackets for the active player.
+- Readability pass: contract line, seat roles, table talk, top bar and bid/action
+  buttons use the 20 px X11 large face; cards scale with the window (hand up to
+  102 px wide, opponent backs 112 px, stage 124 px) and the table fills the
+  viewport height with controls above the hand.
 - Unified centre stage: Skat is shown during bidding/discard/declaration and
   replaced by the trick row during play, as in X11; trick cards sit touching in
-  three seat slots with a red winner outline and plain-text caption.
+  three seat slots with a red winner outline and plain-text caption, plus a fixed
+  caption area so prompts and trick results do not shift the layout.
 - Welcome, menu, options, about, result, discard, announcement, stats, list, log
   and replay screens converted to Motif grey dialogs; X11 menu wording and
   groupings (`A mouse click or ESC / F1…`).
@@ -38,7 +45,11 @@ X11 Edition rework — visual and asset overhaul toward the original X11 XSkat 4
   follow the original X11 card faces; card-letter options apply to French decks
   only (German deck has U/O/K baked into the artwork).
 - Responsive layout retuned for X11 proportions on desktop and a fit-to-viewport
-  overlapping hand on 390×844 phones.
+  phone layout that switches the hand to two rows of five non-overlapping,
+  full-face cards (390×844; compact short-screen rules fit 360×740), with scrollable
+  dialogs and larger close targets. Portrait tablets (721–900 px wide, ≥ 850 px
+  tall) also use the two-row hand with enlarged table cards; short/wide tablet
+  viewports keep the compact single-row hand.
 
 ### Kept
 

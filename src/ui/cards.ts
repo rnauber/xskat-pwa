@@ -175,12 +175,20 @@ function cardClasses(card: number, opts: CardRenderOptions, base: string[]): str
     .join(' ');
 }
 
+/** High-contrast corner badges for the detailed German Altenburger-style art. */
+function germanIndices(suit: number, rank: number): string {
+  const text = rankLabel('UOK', rank);
+  const kind = suitGlyphKind('german', suit);
+  const corner = `<b>${escapeHtml(text)}</b>${suitSvg(kind, 'gi-suit')}`;
+  return `<span class="gi gi-tl" aria-hidden="true">${corner}</span><span class="gi gi-br" aria-hidden="true">${corner}</span>`;
+}
+
 function cardBody(card: number, opts: CardRenderOptions): string {
   const suit = card >> 3;
   const rank = card & 7;
   if (opts.deckStyle === 'german') {
     const url = germanCardUrl(suit, rank);
-    if (url) return `<img class="pc-img" src="${url}" alt="" draggable="false">`;
+    if (url) return `<img class="pc-img" src="${url}" alt="" draggable="false">${germanIndices(suit, rank)}`;
   }
   return frenchInner(card, opts);
 }
