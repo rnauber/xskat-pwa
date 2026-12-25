@@ -1,14 +1,23 @@
-# XSkat PWA — Classic Skat
+# XSkat PWA 1.7.2 — X11 Edition
 
-A faithful, installable browser port of **XSkat** by Gunter Gerhardt, based on
-[`rnauber/xskat-android`](https://github.com/rnauber/xskat-android) (XSkat Android 1.7).
-Play single-player Skat against **Androido** and **Androida** with the original
-rules, bidding ladder, computer-player logic, list, statistics, log and replay —
-offline, in the browser, with a slightly modernized take on the classic card table.
+A faithful, installable browser port of **XSkat** by Gunter Gerhardt — same Skat
+rules, bidding ladder, computer players, list, statistics, log and replay —
+styled after the **original X11 program** (XSkat 4.0) and based on
+[`rnauber/xskat-android`](https://github.com/rnauber/xskat-android) for the rules/AI
+port.
 
-> Modified for the web as **XSkat PWA 1.7.1** by **Dr. Richard Nauber** with the
+> **X11 Edition rework (1.7.2):** flat `#cccccc` grey table, Motif 3D bevels,
+> the original X11 `9x15` / `10x20` bitmap typefaces, red player marks, castle
+> card back, unified Skat/trick stage, `Rearhand`/`Forehand` seats, and a German
+> **Altenburger-style** deck by Gunter Gerhardt (free CC BY-SA 3.0) as the default
+> hand. Usability features — responsive phone layout, touch-sized buttons, hints,
+> clear error messages, keyboard play, dialogs, PWA install and offline mode —
+> are retained.
+
+> Modified for the web as **XSkat PWA** by **Dr. Richard Nauber** with the
 > **omp harness / DeepSeek V4.1 Flash** on **2026-12-25**. Not affiliated with the
-> original author. See [License & attribution](#license--attribution).
+> original author or ASS Altenburger. See [License & attribution](#license--attribution)
+> and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ---
 
@@ -24,198 +33,197 @@ bun run build      # type-check + production build in ./dist
 bun run preview    # production PWA preview on http://localhost:4174
 ```
 
-The production build is a fully static site in `dist/` (about **150 KB JS**,
-**51 KB CSS**; no runtime dependencies, no external fonts or network calls). Serve
-it from any HTTPS host or from `localhost` so the service worker and install prompt
-are available. Opening `dist/index.html` via `file://` works for basic play but
-does not register the offline service worker.
+The production build is a static site in `dist/` (no runtime dependencies, no
+external fonts/CDNs/network calls). Serve it over HTTPS or `localhost` for service
+worker/install support. `file://` opening works for basic play but has no offline
+worker.
 
 ### Install as an app
 
-Open the production preview in Chromium/Chrome/Edge and use the install icon in the
-address bar, the **Install** strip, or **Menu → Install app**. On iOS/iPadOS use
-**Share → Add to Home Screen**. The manifest, 192/512 icons, maskable icon, Apple
-touch icon, standalone display mode and offline service worker are included.
+Open the production preview in Chromium/Chrome/Edge and use the address-bar
+install icon, the **Install** strip, or **Menu → Install app**. On iOS/iPadOS use
+**Share → Add to Home Screen**. Manifest, 192/512/maskable icons, Apple touch icon,
+standalone display and offline service worker are included.
+
+---
+
+## X11 look & usability
+
+| Original X11 XSkat | In this PWA |
+|---|---|
+| Flat `#cccccc` grey workspace, no gradients or rounded panels | Same `#cccccc` background, square corners and 1px black borders |
+| Motif 3D buttons (white top/left, dark bottom/right), pink/red focus mark | Rebuilt in CSS; bevel state on press, red focus/pressed mark |
+| X11 `misc-fixed` `9x15` / `9x15B` / `10x20` bitmap fonts | Converted glyph-for-glyph to three tiny WOFF2 webfonts (`../scripts/build_x11_fonts.py`) |
+| Castle card back and French court bitmaps from XSkat 4.0 | Original `back_gif` and mirrored court bitmaps extracted from `cards.c`; castle back at native 88×138 ratio |
+| Four-corner card indices, X11 pip layouts, four-colour palette (`#ffb400`, `#ff0000`, `#00b400`, `#000000`) | Redrawn crisply in `src/ui/cards.ts`; court portraits + pip tables match X11 |
+| `Rearhand` / `Forehand` (DE `Hinterhand` / `Vorhand`), plain scoring text, bid boxes | Same labels/wording, name + score/card metadata kept in plain fixed type |
+| Skat sits in the centre, then is replaced by the trick (cards by seat, touching) | One unified stage: Skat or three-card trick strip; Skat hidden during play |
+| Red marker colour for the active player | Red corner brackets on the active opponent’s card back and red outline on selected/hinted cards |
+| Centred Motif dialogs (menu, hand/skat, declaration, result, replay, options) | All overlays restyled as grey 3D-bevel dialogs; menu mirrors X11 sections and wording |
+| Original X11 German cards were ASS Altenburger images used with permission | Free **Gunter Gerhardt German Skat deck** (CC BY-SA 3.0), Altenburger-style; original ASS Altenburger artwork is copyrighted and not included |
+
+**Kept usability improvements:** responsive 390×844 phone layout with overlapping
+thumb-friendly hand, 38–42 px touch targets, clearly dimmed illegal cards, red
+hint highlight + hint line, `Back to Skat` undo, confirmation dialogs, readable
+errors, live scores/contract/card counts, trick winner + points caption, tap/button
+collect with optional auto-collect timer, keyboard shortcuts (`1–9/0`, `Space`,
+`Esc`), scrollable dialogs/tables on phones, autosave/resume, PWA install and
+offline play.
 
 ---
 
 ## What is included
 
-Everything visible and reachable in XSkat Android 1.7 is ported; the layout and
-visual language are refreshed while keeping the original card-table character
-(light stone table, dark app bar, cream bordered playing cards, suit-coloured
-ink, two computer opponents at the corners, Skat at the top, trick in the middle,
-your hand at the bottom).
-
 ### Gameplay
 
-- **Auction** — the complete XSkat bidding ladder (18 … 264, sentinel 999),
-  speaker/listener roles, pass/accept/say logic, overbid handling and the original
-  AI maximum-bid evaluation (`calc_rw`, including `testnull` and playing-strength
-  downgrades).
-- **Declarer flow** — Hand or pick up Skat, put down two cards (with live Skat
-  preview and **Back to Skat** undo), declare Diamonds/Hearts/Spades/Clubs, Grand
-  or Null with Hand, Schneider, Schwarz and Ouvert where legal. Hand-only
-  announcement restrictions and Null overbid limits are enforced with the original
-  XSkat error messages.
-- **Card play** — follow-suit legality (trumps count as one suit), trick winner by
-  trump/led-suit rank, Null order (`A K Q J 10 9 8 7`), Skat points for the soloist,
-  Schneider (≥ 90), Schwarz (all tricks), Hand/Ouvert levels, mit/ohne Spitzen,
-  overbid re-evaluation, win/loss doubling and Kontra/Re doubling.
-- **Computer players** — the play heuristics of XSkat are ported to TypeScript:
-  suit/Grand declarer and defender strategies (`m_bsp`, `m_bns`, card counting,
-  taking, feeding, throwing, ruffing, leading trumps/side aces, Spitze handling),
-  Null declarer/defender play, Ramsch avoidance and the original 32-bit PRNG for
-  AI urges and shuffling.
-- **Kontra & Re** — AI acceptance thresholds (`tr_voll`), human prompts for Kontra
-  and Re, informational Kontra & Re (Konre) summaries, 1×/2×/4× game value.
-- **Ramsch** — off / after all pass / always; optional **Schieberamsch** where each
-  player in turn may pick up the Skat and put down two cards (Jacks may not be
-  passed on, enforced for human and AI); Skat goes to last-trick winner or Ramsch
-  loser; Jungfrau and Durchmarsch detection; AI Schieberamsch decisions and discards.
+- **Auction** — full XSkat bidding ladder (18 … 264, sentinel 999), speaker/listener
+  roles, pass/accept/say logic, overbid handling, original AI maximum-bid evaluation
+  (`calc_rw`, `testnull`, strength downgrades). X11-style buttons show the bid value
+  / `Yes` / `Pass` (`Passe`).
+- **Declarer flow** — Hand or pick up Skat, put down two cards with live Skat
+  preview and **Back to Skat** undo, declare suits, Grand or Null with Hand,
+  Schneider, Schwarz, Ouvert where legal; Hand-only restrictions and Null overbid
+  limits enforced with the original messages.
+- **Card play** — follow-suit legality, trump/led-suit trick winner, Null order
+  (`A K Q J 10 9 8 7`), Skat points for the soloist, Schneider (≥ 90), Schwarz,
+  Hand/Ouvert, mit/ohne Spitzen, overbid correction, loss doubling and Kontra/Re.
+- **Computer players** — XSkat’s suit/Grand, Null and Ramsch play heuristics ported
+  to TypeScript, plus the original 32-bit PRNG for shuffles and AI urges.
+- **Kontra & Re** — AI acceptance thresholds (`tr_voll`), human Kontra/Re prompts,
+  Konre summaries, 1×/2×/4× values.
+- **Ramsch / Schieberamsch** — off / after pass / always; each player may pick up
+  the Skat and put down two cards (Jacks may not be passed on, enforced for both
+  human and AI); Skat to last-trick winner or loser; Jungfrau, Durchmarsch and
+  AI Schieberamsch decisions/discards.
 - **List** — nine-game window with baseline folding, exact XSkat settlement
-  (`modsum`: own/opponent/balance columns, ±50/±40 bonuses, W/L counters) and
-  clear-list action.
-- **Log / protocol** — last completed game with all ten tricks, card miniatures,
-  trick leaders/winners, running declarer/opponent points (or three-way Ramsch
-  points), optional card sorting, Skat and put-down cards, Hand indicator.
-- **Replay** — deal the same cards again from Androido, yourself or Androida,
-  with XSkat's hand rotation and dealer rule.
-- **Statistics** — distribution of reached points per player with fine (0–120),
-  10-point and 5-range views, plus game statistics by game type, player filter and
-  win/loss counts with the original Colour-coded cells.
-- **Options** — playing strength (`--`, `-`, `0`, `+`, `++`), animation speed,
-  English/German, Tournament/French/German decks, card letter sets (`B,D,K`,
-  `J,Q,K`, `U,O,K`), sequential/alternating sorting, Ramsch mode, Kontra mode
-  (off/on/from 18), Schieberamsch, Skat destination, hints, and take-trick delay
-  (tap or 0.0–1.0 s).
-- **Table tools** — Last trick, Sort for Null / Sort normally, hints during card
-  play and discard, keyboard shortcuts, automatic trick collection timer.
-- **Autosave** — every engine action and option change is persisted to
-  `localStorage`; reload or relaunch resumes mid-auction, mid-discard, mid-trick,
-  result or replay selection. List, baseline, statistics and options survive
-  “New game”; list/statistics have separate delete confirmations.
+  (`modsum`, own/opponent/balance columns, ±50/±40 bonuses, W/L counters), clear-list
+  confirmation; retro bordered table.
+- **Log / protocol** — ten tricks with running declarer/opponent (or three-way
+  Ramsch) points, card miniatures, leaders underlined, winners marked, sort toggle,
+  Skat/put-down rows, Hand/Ramsch handling.
+- **Replay** — same cards again from Androido, yourself or Androida with XSkat’s
+  rotation/dealer rule.
+- **Statistics** — reached-points distribution (fine / 10-point / 5-range) and game
+  statistics by game type, player filter, W/L counts.
+- **Options** — playing strength (`--`…`++`), animation speed, English/German,
+  deck (`German · Altenburger style`, `French · 4 colours`, `French · 2 colours`),
+  card letters for French decks (`B,D,K` / `J,Q,K` / `U,O,K`), sequential/alternating
+  sort, Ramsch mode, Kontra mode, Schieberamsch, Skat destination, hints, take-trick
+  delay.
+- **Table tools** — Last trick, Sort for Null / Sort normally, hints, keyboard.
+- **Autosave** — every engine action and option change persists to `localStorage`;
+  reload resumes mid-auction, discard, trick, result or replay selection. List,
+  baseline, statistics and options survive “New game”.
 
 ### PWA
 
-- Web app manifest with standalone display, shortcuts, theme/background colours.
-- Installable icons (SVG source + 192/512/maskable PNG + Apple touch icon).
+- Manifest with standalone display, shortcuts, theme/background colours.
+- 192/512/maskable PNG icons (X11 castle card back on X11 grey), favicon and Apple touch icon.
 - Generated service worker precaching the complete production bundle (HTML, JS,
-  CSS, icons, manifest, card back), cache-first for assets and network-first with
-  cached `index.html` fallback for navigations. A cold reload works fully offline.
-- Install prompt handling (`beforeinstallprompt`), standalone detection, update
-  notice with “Reload” (activates the waiting worker and reloads), offline/online
-  toasts and top-bar offline indicator.
-- No external requests, fonts, analytics or telemetry.
+  CSS, WOFF2 fonts, all 32 German card PNGs, X11 card back/courts, icons, manifest),
+  cache-first assets + network-first/cached navigation fallback.
+- Install prompt, standalone detection, update notice with reload, offline/online
+  toasts and an offline notice in the table top line.
 
 ---
 
-## Controls
+## Cards, fonts and licences
 
-| Action | Input |
-|---|---|
-| Play a card / select a discard | Tap or click the card, or press **1–9 / 0** for the corresponding hand card |
-| Collect a finished trick | Tap the table, click **Tap the table…**, or press **Space** |
-| Close an overlay / cancel a confirm | **Esc**, the close button, or click the backdrop |
-| Menu, List, Statistics, Options | Top bar buttons |
-
-Illegal cards are dimmed and disabled on your turn so follow-suit is always clear;
-with hints enabled, XSkat’s suggested card gets a gold ring and a hint chip.
+- **German deck (default):** Gunter Gerhardt’s free German Skat cards, CC BY-SA 3.0,
+  sourced from Wikimedia Commons (`German Skat cards (SVG set by Mfrasca)`,
+  500 px PNG thumbnails). Traditional German suits, double-ended court figures,
+  U/O/K indices — designed by the XSkat author as a freely licensed, traditional
+  German/Altenburger-style alternative. See `THIRD_PARTY_NOTICES.md` §2.
+- **Why not original Altenburger faces?** XSkat 4.0’s German cards were used with
+  permission of Spielkartenfabrik Altenburg GmbH (ASS Altenburger). That Altenburger
+  pattern is still copyrighted and cannot be freely redistributed, so it is not
+  included. Gunter Gerhardt’s free deck is the closest legitimate alternative and
+  is the one shown by default.
+- **French 4-colour / French 2-colour decks:** X11 XSkat court bitmaps (from
+  `cards.c`, upper half mirrored to full double-ended cards), exact X11 pip tables
+  from `xio.h`, four-corner indices and X11 suit palette. XSkat licence.
+- **Card back:** original X11 castle card (`back_gif` → PNG), XSkat licence.
+- **Fonts:** X11 `misc-fixed` `9x15`, `9x15B`, `10x20` (public-domain
+  `font-misc-misc`) converted pixel-for-pixel to WOFF2 by
+  `scripts/build_x11_fonts.py` (requires `xfonts-base`, `pcf2bdf`, `fonttools`).
+- Full provenance, licence notices, share-alike terms and source links:
+  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ---
 
 ## Parity notes and deliberate differences
 
-Porting target: **XSkat Android 1.7** (`rnauber/xskat-android`, `XSkat.java`,
-8,455 lines) and its `Translations.java`, layouts, assets and README. The Android
-app is itself a copy of Gunter Gerhardt’s C original; the TypeScript engine mirrors
-the Android data model (`cards[32]`, `trumpf`, `reizp`, `saho`, `spieler`, trick flags,
-protocol records, list baseline) and keeps the method
-names in comments for traceability.
+Porting target: XSkat Android 1.7 (`XSkat.java`, 8,455 lines) for rules/AI, plus
+original X11 XSkat 4.0 (`skat.c`, `xio.c`, `xdial.c`, `text.c`, `xio.h`, `cards.c`)
+for visual design, wording, fonts and French/castle card art. The TypeScript
+engine mirrors the XSkat data model and keeps source method references inline.
 
-Deliberate fixes/decisions where the Android 1.7 source has bugs or dead features:
+1. **Grand Spitze top card** — Android 1.7 checks literal `BUBE` (Diamond Jack) for
+   Grand Spitze while `higher()` ranks Club Jack highest; the PWA uses the real top
+   trump (`♣J`). Spitze is not exposed in either UI.
+2. **Statistics win/loss** — Android counts a suit/Grand game as won whenever the
+   declarer took > 60 points, even when lost by overbidding; the PWA records actual
+   `spgew`.
+3. **Ramsch statistics** — totals shown consistently (Ramsch fills its Normal
+   bucket); statistics deletion persists immediately.
+4. **Hidden/unwired Android legacy features are not exposed** — Bock, Grandhand
+   series, Klopfen, Revolution, Spitze, old rules, `alist` column switching are
+   stubs/unwired in Android 1.7 (`nextgame`, `check_bockevents`, `di_weiter`,
+   `di_dicht` empty; buttons hidden; `dialogklopfen` callbacks missing). Omitted
+   rather than invented. The 999 bid sentinel remains.
+5. **Pass-out without Ramsch** records XSkat’s zero-value list entry and shows a
+   “Next deal” dialog; with Ramsch after-pass/always it enters Ramsch/Schieberamsch.
+6. **No Schenken/concede** (not reachable from Android 1.7 UI); its hook is zero.
+7. **Default deck for new installs is now German (Altenburger-style)**; French
+   4-colour and 2-colour remain selectable. Card-letter selection applies to French
+   decks only because the German cards carry U/O/K in the artwork.
+8. **RNG** — PRNG, shuffle swaps and AI-urge order ported exactly; seed is
+   `Date.now()` as on Android; replay reproduces the saved layout.
+9. **X11 vs Android layout** — X11 wording (`Rearhand`/`Forehand`,
+   `Hinterhand`/`Vorhand`, spaces before `!`, `Gereizt bis`, `Du bist dran !`) and
+   the Motif visual system replace the modern 1.7.1 UI; rules/AI decisions are
+   unchanged.
 
-1. **Grand Spitze top card** — Android 1.7’s `Spitze` checks use literal `BUBE`
-   (card 4, the Diamond Jack) for Grand, while `higher()` ranks the Club Jack
-   highest. The PWA uses the actual top trump (`♣J`) for Grand in sorting,
-   declaration, play and scoring. (Spitze is not exposed in the UI in either
-   build; see below.)
-2. **Statistics win/loss for overbid games** — Android counts a suit/Grand game as
-   statistically “won” whenever the declarer took more than 60 points, even if the
-   game was lost by overbidding. The PWA counts the actual `spgew` outcome.
-3. **Ramsch statistics row** — Android blanks the non-Normal columns and Total for
-   Ramsch; the PWA shows Totals consistently (Ramsch still only fills the Normal
-   column because its game-type bucket is Normal).
-4. **Statistics deletion** persists immediately instead of waiting for the next
-   pause/finish.
-5. **Unreachable/hidden legacy features are not exposed**: Bock series, Grandhand
-   rounds, Klopfen, Revolution declaration, Spitze declaration, old rules and
-   `alist` column switching are stubs or unwired in Android 1.7 (`nextgame`,
-   `check_bockevents`, `di_weiter`, `di_dicht` are empty; Spitze/Revolution buttons
-   are hidden; `dialogklopfen` even points to missing callbacks). They are omitted
-   rather than invented. `role`-level primitives such as the 999 sentinel remain.
-6. **Pass-out without Ramsch** records XSkat’s zero-value list entry and shows a
-   “Next deal” panel. With Ramsch set to after-pass/always it enters Ramsch or
-   Schieberamsch as configured.
-7. **No Schenken/concede** (not reachable from Android 1.7’s UI); its scoring hook
-   remains zero/none.
-8. **Deck names/face letters**: switching to French/German applies the same
-   defaults as XSkat (French → alternating sort and J/Q/K or B/D/K by language;
-   German → `U,O,K` and sequential sort); all three letter sets can still be
-   chosen independently.
-9. **RNG**: the 32-bit PRNG, shuffle swaps and AI-urge call order are ported
-   exactly. The seed is `Date.now()` as on Android, so a new session deals a fresh
-   random layout; replay reproduces the saved layout.
-10. **UI language default** follows the browser locale (`de` → German, otherwise
-    English) on first launch; it can be changed at any time.
-
-The Android project’s undocumented quirks that affect normal play (auction
-transition order, Null always valued at 35 for AI bidding, `testnull` overwrite,
-AI discard predicates, Schieberamsch push/take thresholds, Ramsch tie handling,
-replay rotation and dealer step) are ported as-is and covered by tests.
+Normal-play Android quirks (auction transition order, AI Null = 35, `testnull`
+overwrite, discard predicates, Schieberamsch push/take thresholds, Ramsch ties,
+replay rotation/dealer step) are ported as-is and covered by tests.
 
 ### Known limitations
 
-- Single-player only, exactly like XSkat Android 1.7 (no network multiplayer).
-- No audio; the original has none either.
-- iOS Safari installs via “Add to Home Screen”; update prompts are Chromium-first.
-- The service worker requires a secure context (`https://` or localhost).
+- Single-player only, exactly like XSkat Android 1.7.
+- No audio (the original has none).
+- True ASS Altenburger cards are copyrighted and not included; the free German
+  deck above is an Altenburger-style substitute.
+- iOS installs via “Add to Home Screen”; update prompts are Chromium-first.
+- Service worker requires HTTPS or localhost.
 
 ---
 
 ## Project layout
 
 ```
-index.html                 HTML shell, manifest + meta tags
-public/
-  manifest.webmanifest     PWA manifest
-  favicon.svg, apple-touch-icon.png, icons/ (svg + 192/512/maskable png)
+index.html                     HTML shell, manifest/meta
+public/                        manifest, favicon, icons, apple-touch-icon
 src/
-  main.ts                  entry point
-  app.ts                   UI rendering, actions, autosave, overlays, PWA hooks
-  i18n.ts                  EN/DE strings and game/suit/contract naming
-  styles.css               responsive classic-modern card table + overlays
-  assets/card-back.svg     castle card back (modernized from XSkat’s bgr asset)
-  ui/cards.ts              card/suit SVG rendering for all deck styles
-  engine/
-    constants.ts           ladder, values, ranks, trumps, options, phases
-    cards.ts               card encoding, higher/lower, top trump
-    rng.ts                 XSkat 32-bit PRNG
-    types.ts               serializable EngineState, Prompt, Protocol types
-    factory.ts             fresh state factory
-    engine.ts              state machine: deal, auction, declaration, Kontra,
-                           play, tricks, Ramsch/Schieberamsch, list/stats glue
-    scoring.ts             calc_result, ramsch_result, modsum, list view, stats
-    ai-declare.ts          calc_rw, testnull, testhand, testgrand, calc_drueck
-    ai-play.ts             calc_poss, make_best + suit/Grand/Null/Ramsch play AI
-    ai-schieber.ts         comp_sramsch (Schieberamsch AI)
-tests/engine.test.ts       35 Bun tests / 7,119 assertions
-vite.config.ts             Vite config + offline service-worker generator
+  main.ts                      entry point
+  app.ts                       rendering, actions, autosave, overlays, PWA hooks
+  i18n.ts                      EN/DE copy, X11 wording, deck/suit/contract names
+  styles.css                   X11/Motif stylesheet (webfonts + responsive rules)
+  assets/
+    fonts/x11-*.woff2          converted X11 9x15 / 9x15B / 10x20 fonts
+    cards/german/*.png         32 Gunter Gerhardt German cards (CC BY-SA 3.0)
+    cards/x11/*.png            X11 castle back + 12 French court bitmaps
+  ui/cards.ts                  German/French card rendering, pip tables, indices
+  engine/                      constants, cards, rng, types, factory, engine,
+                               scoring, ai-declare, ai-play, ai-schieber
+scripts/build_x11_fonts.py     reproducible PCF → WOFF2 font conversion
+tests/engine.test.ts           35 Bun tests / 7,119 assertions
+vite.config.ts                 Vite + offline service worker generator
+THIRD_PARTY_NOTICES.md         asset/font provenance and licences
 ```
 
-The engine is DOM-free (pure mutable TypeScript state + exported action
-functions), which is what makes the full-game simulation tests and deterministic
-crafted states possible.
+The engine is DOM-free (mutable TypeScript state + exported actions), which is what
+enables deterministic crafted states and full-game simulation tests.
 
 ---
 
@@ -226,66 +234,48 @@ bun test
 bun run build
 ```
 
-The test suite covers:
+Tests cover: card encoding/order/points; Null, suit/Grand, overbid, Schneider/
+Schwarz, Spitze, Kontra/Re scoring; Ramsch loser/tie/Jungfrau/Durchmarsch/Skat
+destination; `modsum` settlement, 9-entry folding, W/L counters; deterministic
+pass-out, auction assignment, declarer validation/Hand-only/Null overbid;
+`returnToDiscard`; replay rotation/dealer for all sources; Schieberamsch logs,
+human pickup, Jack rejection and AI offers; Kontra/Re/Konre prompts (random and
+crafted); 300+ simulated rounds with 120-point conservation and option mixes.
 
-- card encoding, trump/Null ordering and points;
-- Null, suit/Grand, overbid, Schneider/Schwarz, Spitze, Kontra/Re scoring
-  vectors (including wrong-doubling guards and integer overbid re-evaluation);
-- Ramsch single loser, two-way tie, Jungfrau, Durchmarsch and Skat-to-loser;
-- XSkat `modsum` settlement, Ramsch charging, 9-entry list folding, W/L counters;
-- deterministic pass-out, auction assignment, declarer validation and Hand-only
-  restrictions, Null overbid rejection;
-- `returnToDiscard` hand/Skat/selection round-trip and Skat privacy;
-- replay rotation/dealer for all three sources;
-- Schieberamsch three-offer log, human pickup and Jack rejection, AI offer logic;
-- Kontra/Re/Konre prompts (random and crafted states) and 1×/2×/4× parity;
-- 180+ complete simulated rounds across seeds and option combinations with
-  120-point conservation, non-negative statistics, replay-safe state, etc.
-
-Manual browser smoke during development verified the production preview in
-Chromium at desktop (1280×900, 1100×820, 1706×960) and mobile (390×844) sizes:
-welcome, auction, AI and human declarations, discard select/undo, Null scoring,
-Ramsch + Schieberamsch pickup and Jack rule, result modal, log, list, points and
-game statistics, options/language/deck switching, replay, menu, About, Kontra/Re
-and Konre modals, hints, responsive bottom sheets, service-worker-controlled
-reload, cold offline navigation from cache, and installability
-(`beforeinstallprompt`).
+Browser smoke on the production preview verified in Chromium: desktop 1100×800 and
+phone 390×844, X11 welcome/menu dialogs, German Altenburger-style hand, French
+4-colour X11 cards, discard/undo, announcement dialog, trick row/winner caption,
+result dialog, log, stats, options, About, replay, menu, Keyboard `1`/`Space`,
+mobile fit (no horizontal overflow; hand bottom inside 844 px viewport), PWA cache
+and cold offline reload.
 
 ---
 
 ## License & attribution
 
-Original work and license:
+Original work and licence (preserved verbatim in [`LICENSE`](LICENSE)):
 
-> **XSkat, Copyright (C) 2014 Gunter Gerhardt**
-> <http://www.xskat.de/android.html>
->
-> This program is free software; you can redistribute it freely.
-> Use it at your own risk; there is NO WARRANTY.
->
-> Redistribution of modified versions is permitted provided that the following
-> conditions are met:
-> 1. All copyright & permission notices are preserved.
-> 2. a) Only changes required for packaging or porting are made, **or**
->    b) It is clearly stated who last changed the program. The program is renamed
->       or the version number is of the form `x.y.z`, where `x.y` is the version of
->       the original program and `z` is an arbitrary suffix.
+> **XSkat, Copyright (C) 2014 Gunter Gerhardt** — <http://www.xskat.de/android.html>
+> This program is free software; you can redistribute it freely. Use it at your own
+> risk; there is NO WARRANTY. Redistribution of modified versions is permitted
+> provided that 1. all copyright & permission notices are preserved and 2. either
+> (a) only packaging/porting changes are made or (b) the last changer is clearly
+> stated, the program is renamed or versioned `x.y.z` (original `x.y` + suffix).
 
-This port satisfies condition 1 (license text preserved verbatim in
-[`LICENSE`](LICENSE) and shown in **About XSkat**) and condition 2b:
+This project satisfies condition 1 and 2b:
 
-- **Changed by:** Dr. Richard Nauber, with the **omp** coding harness and model
+- **Changed by:** Dr. Richard Nauber, with the **omp harness**, model
   **DeepSeek V4.1 Flash**, on **2026-12-25**.
-- **Renamed:** **XSkat PWA** (original `XSkat`).
-- **Version:** **1.7.1** — original version `1.7` (XSkat Android 1.7) plus suffix `.1`.
+- **Renamed / version:** **XSkat PWA 1.7.2** — original XSkat version `1.7`
+  (Android packaging by rnauber) / XSkat X11 `4.0`, suffix `.2`.
 - **Based on:** [`rnauber/xskat-android`](https://github.com/rnauber/xskat-android)
-  (Android packaging of Gunter Gerhardt’s XSkat) — its `XSkat.java`,
-  `Translations.java`, layouts, README and assets were used as the reference and
-  porting source. The original Android application, project name and trademarks
-  belong to their respective authors.
-- **Source consulted online:** <http://www.xskat.de/android.html> (original app
-  page) and <https://github.com/rnauber/xskat-android>.
-
-Artwork in this repository is original SVG generated for the PWA (app icon,
-castle card back, suit symbols), inspired by the visual style of XSkat’s classic
-cards; no external fonts or third-party images are bundled.
+  (rules/AI/Android UI reference) and
+  [`dm3jan/xskat`](https://github.com/dm3jan/xskat) (original X11 4.0 source dump).
+- **Card deck:** Gunter Gerhardt, CC BY-SA 3.0, via Wikimedia Commons category
+  [German Skat cards (SVG set by Mfrasca)](https://commons.wikimedia.org/wiki/Category:German_Skat_cards_(SVG_set_by_Mfrasca);
+  see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for exact files, changes
+  and ShareAlike terms.
+- **Fonts:** X11 `misc-fixed` (`font-misc-misc`, public domain) via `xfonts-base`.
+- **Original ASS Altenburger artwork is not included.** XSkat 4.0 used Altenburger
+  images by permission; the Altenburger pattern remains the copyright of
+  Spielkartenfabrik Altenburg GmbH / ASS Altenburger.

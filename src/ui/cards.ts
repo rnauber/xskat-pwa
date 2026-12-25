@@ -1,7 +1,55 @@
-import cardBackUrl from '../assets/card-back.svg';
+// XSkat PWA — card rendering in the style of the original X11 XSkat.
+// - German deck: Gunter Gerhardt's freely licensed German Skat cards
+//   (CC BY-SA 3.0, see THIRD_PARTY_NOTICES.md).
+// - French / Tournament decks: X11 XSkat court bitmaps, four-corner indices and
+//   the original pip placement tables, redrawn crisply as SVG/HTML.
+// - Card back: original X11 castle card image (XSkat licence).
+
+import cardBackUrl from '../assets/cards/x11/back.png';
+import karoJ from '../assets/cards/x11/karo-j.png';
+import karoQ from '../assets/cards/x11/karo-q.png';
+import karoK from '../assets/cards/x11/karo-k.png';
+import herzJ from '../assets/cards/x11/herz-j.png';
+import herzQ from '../assets/cards/x11/herz-q.png';
+import herzK from '../assets/cards/x11/herz-k.png';
+import pikJ from '../assets/cards/x11/pik-j.png';
+import pikQ from '../assets/cards/x11/pik-q.png';
+import pikK from '../assets/cards/x11/pik-k.png';
+import kreuzJ from '../assets/cards/x11/kreuz-j.png';
+import kreuzQ from '../assets/cards/x11/kreuz-q.png';
+import kreuzK from '../assets/cards/x11/kreuz-k.png';
 import type { DeckStyle, FaceStyle, Language } from '../engine/constants.ts';
 import { RANK } from '../engine/constants.ts';
 import { rankLabel, suitGlyphKind, suitLabel } from '../i18n.ts';
+
+const GERMAN_MODULES = import.meta.glob('../assets/cards/german/*.png', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const GERMAN_SUIT_KEYS = ['schellen', 'hart', 'blatt', 'eichel'];
+const GERMAN_RANK_KEYS = ['a', '10', 'k', 'o', 'u', '9', '8', '7'];
+
+function germanCardUrl(suit: number, rank: number): string | null {
+  const key = `${GERMAN_SUIT_KEYS[suit]}-${GERMAN_RANK_KEYS[rank]}`;
+  return GERMAN_MODULES[`../assets/cards/german/${key}.png`] ?? null;
+}
+
+const FRENCH_COURT: Record<string, string> = {
+  '0-2': karoK,
+  '0-3': karoQ,
+  '0-4': karoJ,
+  '1-2': herzK,
+  '1-3': herzQ,
+  '1-4': herzJ,
+  '2-2': pikK,
+  '2-3': pikQ,
+  '2-4': pikJ,
+  '3-2': kreuzK,
+  '3-3': kreuzQ,
+  '3-4': kreuzJ,
+};
 
 const SUIT_SVGS: Record<string, string> = {
   spades:
@@ -50,29 +98,66 @@ function escapeHtml(value: string): string {
   });
 }
 
+/** X11 `bigs` pip table converted to 88x138 card pixels (top-left of each 17x18 pip). */
+const FRENCH_PIPS: Array<Array<[number, number]>> = [
+  [[32, 56]], // Ace: one larger centre pip
+  [
+    [18, 8], [54, 8], [36, 26], [18, 45], [54, 45],
+    [18, 79], [54, 79], [36, 95], [18, 113], [54, 113],
+  ], // 10
+  [], // King (court image)
+  [], // Queen (court image)
+  [], // Jack (court image)
+  [[18, 8], [54, 8], [18, 45], [54, 45], [36, 62], [18, 79], [54, 79], [18, 113], [54, 113]], // 9
+  [[18, 8], [54, 8], [36, 35], [18, 62], [54, 62], [36, 89], [18, 113], [54, 113]], // 8
+  [[18, 8], [54, 8], [36, 35], [18, 62], [54, 62], [18, 113], [54, 113]], // 7
+];
+
+function percentX(v: number): string {
+  return `${((v / 88) * 100).toFixed(3)}%`;
+}
+
+function percentY(v: number): string {
+  return `${((v / 138) * 100).toFixed(3)}%`;
+}
+
+function frenchInner(card: number, opts: CardRenderOptions): string {
+  const suit = card >> 3;
+  const rank = card & 7;
+  const kind = suitGlyphKind('tournament', suit);
+  const text = rankLabel(opts.faceStyle, rank);
+  const corner = `<span class="fc-rank">${escapeHtml(text)}</span><span class="fc-corner-suit">${suitSvg(kind)}</span>`;
+  const corners = `
+    <span class="fc-corner fc-tl">${corner}</span>
+    <span class="fc-corner fc-tr">${corner}</span>
+    <span class="fc-corner fc-bl">${corner}</span>
+    <span class="fc-corner fc-br">${corner}</span>`;
+  const court = FRENCH_COURT[`${suit}-${rank}`];
+  if (court) {
+    return `<img class="fc-court" src="${court}" alt="" draggable="false">${corners}`;
+  }
+  const pips = FRENCH_PIPS[rank] ?? [];
+  const isAce = rank === RANK.ACE;
+  const pipClass = isAce ? 'fc-pip fc-pip-ace' : 'fc-pip';
+  const pipHtml = pips.map(([x, y]) => {
+    if (isAce) {
+      return `<span class="fc-pip fc-pip-ace" style="left:${percentX(32)};top:${percentY(56)};width:${percentX(24)};height:${percentY(26)}">${suitSvg(kind)}</span>`;
+    }
+    return `<span class="${pipClass}" style="left:${percentX(x)};top:${percentY(y)};width:${percentX(17)};height:${percentY(18)}">${suitSvg(kind)}</span>`;
+  }).join('');
+  return `${pipHtml}${corners}`;
+}
+
 export interface CardRenderOptions {
   faceStyle: FaceStyle;
   deckStyle: DeckStyle;
   language: Language;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: 'opp' | 'xs' | 'sm' | 'md' | 'lg';
   extraClass?: string;
   dataCard?: boolean;
   disabled?: boolean;
   indexLabel?: string;
   action?: 'play-card' | 'discard-card';
-}
-
-function cardInner(card: number, opts: CardRenderOptions): string {
-  const suit = card >> 3;
-  const rank = card & 7;
-  const label = rankLabel(opts.faceStyle, rank);
-  const kind = suitGlyphKind(opts.deckStyle, suit);
-  const corner = `<span class="pc-rank">${label}</span>${suitSvg(kind, 'pc-suit-small')}`;
-  return `
-    <span class="pc-corner pc-tl">${corner}</span>
-    <span class="pc-center">${suitSvg(kind, 'pc-suit-large')}</span>
-    <span class="pc-corner pc-br">${corner}</span>
-  `;
 }
 
 function cardAriaLabel(card: number, opts: CardRenderOptions): string {
@@ -81,48 +166,43 @@ function cardAriaLabel(card: number, opts: CardRenderOptions): string {
   return `${suitLabel(opts.language, opts.deckStyle, suit)} ${rankLabel(opts.faceStyle, rank)}`;
 }
 
+function cardClasses(card: number, opts: CardRenderOptions, base: string[]): string {
+  const suit = card >> 3;
+  const germanUrl = opts.deckStyle === 'german' ? germanCardUrl(suit, card & 7) : null;
+  const deckClass = germanUrl ? 'pc-german' : 'pc-french';
+  return [...base, deckClass, `pc-${opts.size ?? 'md'}`, suitColorClass(opts.deckStyle, suit), opts.extraClass ?? '']
+    .filter(Boolean)
+    .join(' ');
+}
+
+function cardBody(card: number, opts: CardRenderOptions): string {
+  const suit = card >> 3;
+  const rank = card & 7;
+  if (opts.deckStyle === 'german') {
+    const url = germanCardUrl(suit, rank);
+    if (url) return `<img class="pc-img" src="${url}" alt="" draggable="false">`;
+  }
+  return frenchInner(card, opts);
+}
+
 /** Renders a static card on the table (trick, skat, protocol, etc.). */
 export function renderTableCard(card: number, opts: CardRenderOptions): string {
   if (card < 0) {
     return `<div class="pc pc-empty ${opts.size ? `pc-${opts.size}` : 'pc-md'} ${opts.extraClass ?? ''}" aria-hidden="true"></div>`;
   }
-  const suit = card >> 3;
-  const cls = [
-    'pc',
-    `pc-${opts.size ?? 'md'}`,
-    suitColorClass(opts.deckStyle, suit),
-    opts.extraClass ?? '',
-  ].filter(Boolean).join(' ');
-  return `<div class="${cls}" data-card="${card}" role="img" aria-label="${escapeHtml(cardAriaLabel(card, opts))}">${cardInner(card, opts)}</div>`;
+  const cls = cardClasses(card, opts, ['pc']);
+  return `<div class="${cls}" data-card="${card}" role="img" aria-label="${escapeHtml(cardAriaLabel(card, opts))}">${cardBody(card, opts)}</div>`;
 }
 
 /** Renders an interactive hand card. `card` must be >= 0. */
 export function renderHandCard(card: number, opts: CardRenderOptions): string {
-  const suit = card >> 3;
-  const cls = [
-    'pc',
-    'pc-hand',
-    `pc-${opts.size ?? 'md'}`,
-    suitColorClass(opts.deckStyle, suit),
-    opts.extraClass ?? '',
-  ].filter(Boolean).join(' ');
+  const cls = cardClasses(card, opts, ['pc', 'pc-hand']);
   const disabled = opts.disabled ? ' disabled' : '';
   const action = opts.action ? ` data-action="${opts.action}"` : '';
-  const indexHint = opts.indexLabel ? `<span class="pc-key" aria-hidden="true">${escapeHtml(opts.indexLabel)}</span>` : '';
-  return `<button type="button" class="${cls}" data-card="${card}"${action} aria-label="${escapeHtml(cardAriaLabel(card, opts))}${opts.indexLabel ? ` (${escapeHtml(opts.indexLabel)})` : ''}"${disabled}>${indexHint}${cardInner(card, opts)}</button>`;
+  return `<button type="button" class="${cls}" data-card="${card}"${action} aria-label="${escapeHtml(cardAriaLabel(card, opts))}"${disabled}>${cardBody(card, opts)}</button>`;
 }
 
-export function renderCardBack(opts: { size?: 'xs' | 'sm' | 'md' | 'lg'; extraClass?: string; animateClass?: string } = {}): string {
+export function renderCardBack(opts: { size?: 'opp' | 'xs' | 'sm' | 'md' | 'lg'; extraClass?: string; animateClass?: string } = {}): string {
   const cls = ['pc', 'pc-back', `pc-${opts.size ?? 'sm'}`, opts.extraClass ?? '', opts.animateClass ?? ''].filter(Boolean).join(' ');
   return `<div class="${cls}" aria-hidden="true"><img src="${cardBackUrl}" alt="" draggable="false"></div>`;
-}
-
-/** Small inline suit icon for contract chips and buttons. */
-export function renderSuitBadge(deckStyle: DeckStyle, trumpf: number): string {
-  if (trumpf === RANK.JACK) return suitSvg('spades', 'chip-suit');
-  if (trumpf >= 0 && trumpf <= 3) {
-    const kind = suitGlyphKind(deckStyle, trumpf);
-    return suitSvg(kind, 'chip-suit');
-  }
-  return '';
 }

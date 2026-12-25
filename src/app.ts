@@ -463,26 +463,6 @@ function phaseStatusKey(): TranslationKey {
   return 'tagline';
 }
 
-function statusSummary(): string {
-  const status = t(lang(), phaseStatusKey());
-  if (state.phase === 'bidding') return `${status} · ${currentBidValue()}`;
-  if (state.phase === 'hand-choice') return `${status} · ${currentBidValue()}`;
-  if (state.phase === 'announce') return `${status} · ${currentBidValue()}`;
-  if (state.phase === 'declaration' || state.phase === 'kontra') {
-    return contractKnown() ? `${status} · ${contractText(contractView())}` : status;
-  }
-  if (state.phase === 'playing' || state.phase === 'trick') {
-    return contractKnown() ? `${contractText(contractView())} · ${t(lang(), 'trickOf', { n: state.stich })}` : status;
-  }
-  return status;
-}
-
-function dealerChip(player: number): string {
-  return state.geber === player
-    ? `<span class="dealer-chip" title="${esc(t(lang(), 'dealer'))}" aria-label="${esc(t(lang(), 'dealer'))}">D</span>`
-    : '';
-}
-
 function playerScore(player: number): number {
   return state.sum[player]?.[0] ?? 0;
 }
@@ -540,28 +520,19 @@ function resultHighlights(): number[] {
 function renderTopbar(): string {
   const L = lang();
   const offline = ui.offline
-    ? `<span class="status-dot offline" title="${esc(t(L, 'offlineReady'))}"></span>`
-    : `<span class="status-dot"></span>`;
+    ? `<div class="topbar-status" aria-live="polite"><span class="status-dot offline"></span><span class="topbar-status-text">${esc(t(L, 'offlineReady'))}</span></div>`
+    : '<div class="topbar-status" aria-hidden="true"></div>';
   return `
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">${suitSvg('spades')}</div>
-        <div class="brand-text">
-          <span class="brand-name">${esc(t(L, 'appName'))}</span>
-          <span class="brand-sub">${esc(t(L, 'tagline'))}</span>
-        </div>
+      <div class="brand" aria-label="XSkat 1.7.2">
+        <span class="brand-name">XSKAT</span>
+        <span class="brand-version">1.7.2</span>
       </div>
-      <div class="topbar-status" aria-live="polite">${offline}<span class="topbar-status-text">${esc(statusSummary())}</span></div>
+      ${offline}
       <nav class="topbar-actions" aria-label="${esc(t(L, 'menu'))}">
-        <button type="button" class="topbar-btn" data-action="open-list" aria-label="${esc(t(L, 'menuList'))}" title="${esc(t(L, 'menuList'))}">
-          ${icon('list')}<span class="topbar-btn-label">${esc(t(L, 'menuList'))}</span>
-        </button>
-        <button type="button" class="topbar-btn" data-action="open-stats" aria-label="${esc(t(L, 'menuStatistics'))}" title="${esc(t(L, 'menuStatistics'))}">
-          ${icon('stats')}<span class="topbar-btn-label">${esc(t(L, 'menuStatistics'))}</span>
-        </button>
-        <button type="button" class="topbar-btn topbar-menu-btn" data-action="open-menu" aria-label="${esc(t(L, 'menu'))}" title="${esc(t(L, 'menu'))}">
-          ${icon('menu')}<span class="topbar-btn-label">${esc(t(L, 'menu'))}</span>
-        </button>
+        <button type="button" class="topbar-btn topbar-list-btn" data-action="open-list">${esc(t(L, 'menuList'))}</button>
+        <button type="button" class="topbar-btn topbar-stats-btn" data-action="open-stats">${esc(t(L, 'menuStatistics'))}</button>
+        <button type="button" class="topbar-btn topbar-menu-btn" data-action="open-menu">${esc(t(L, 'menu'))}</button>
       </nav>
     </header>
   `;
@@ -574,92 +545,56 @@ function modeChips(): string {
   else if (state.options.ramschMode === 1) chips.push(`Ramsch: ${t(L, 'ramschAfterPass')}`);
   if (state.options.kontraMode !== 0) chips.push('Kontra');
   if (state.options.schieberamsch) chips.push('Schieberamsch');
-  return chips.map((c) => `<span class="mode-chip">${esc(c)}</span>`).join('');
+  return chips.length ? `(${chips.join(', ')})` : '';
 }
 
-function contractBanner(): string {
+function tableTopline(): string {
   const L = lang();
+  const dealer = `${t(L, 'dealer')}: ${playerName(L, state.geber)}`;
+  let center = t(L, phaseStatusKey());
   if (contractKnown()) {
-    const c = contractView();
-    const isRamsch = c.trumpf === TRUMP.RAMSCH;
-    const bid = isRamsch ? '' : `<span class="contract-bid">${esc(t(L, 'bidChip'))} ${state.reizp >= 0 ? BID_VALUES[clamp(state.reizp, 0, BID_VALUES.length - 1)] : '–'}</span>`;
-    const sub = isRamsch
-      ? (state.phase === 'ramsch' || state.phase === 'discard' ? 'Schieberamsch' : '')
-      : `${playerName(L, state.spieler)}${state.kontrastufe === 1 ? ' · Kontra' : state.kontrastufe >= 2 ? ' · Kontra & Re' : ''}`;
-    return `
-      <div class="contract-banner">
-        ${contractIcon(c.trumpf, 'contract-icon')}
-        <div class="contract-text">
-          <b>${esc(contractText(c))}</b>
-          <span>${esc(sub)}</span>
-        </div>
-        ${bid}
-      </div>`;
+    center = contractText(contractView());
+    if (state.trumpf !== TRUMP.RAMSCH && state.reizp >= 0) center += ` · ${t(L, 'bidChip')} ${currentBidValue()}`;
+  } else if (state.phase === 'bidding' || state.phase === 'hand-choice' || state.phase === 'discard' || state.phase === 'announce') {
+    center += ` · ${currentBidValue()}`;
   }
-  if (state.phase === 'discard' && state.trumpf === TRUMP.RAMSCH) {
-    return `
-      <div class="contract-banner">
-        ${contractIcon(TRUMP.RAMSCH, 'contract-icon')}
-        <div class="contract-text">
-          <b>${esc(t(L, 'ramsch'))}</b>
-          <span>Schieberamsch</span>
-        </div>
-      </div>`;
-  }
-  if (state.phase === 'bidding' || state.phase === 'hand-choice' || state.phase === 'discard' || state.phase === 'announce') {
-    return `
-      <div class="contract-banner contract-banner-auction">
-        <span class="glyph-badge glyph-bid">${currentBidValue()}</span>
-        <div class="contract-text">
-          <b>${esc(t(L, phaseStatusKey()))}</b>
-          <span>${state.phase === 'bidding' ? esc(t(L, 'currentBid')) : esc(playerName(L, state.spieler))}</span>
-        </div>
-      </div>`;
-  }
-  return `<div class="contract-banner contract-banner-idle"><div class="contract-text"><b>${esc(t(L, 'appName'))}</b><span>${esc(t(L, 'tagline'))}</span></div></div>`;
+  return `
+    <div class="table-topline">
+      <span class="topline-side">${esc(dealer)}</span>
+      <span class="topline-contract">${esc(center)}</span>
+      <span class="topline-side topline-right">${esc(modeChips())}</span>
+    </div>
+  `;
 }
 
 function activeSeatClass(player: number): string {
-  const active =
-    (state.phase === 'playing' && currentActor(state) === player) ||
-    (state.phase === 'bidding' && (((state.saho && state.sager === player) || (!state.saho && state.hoerer === player)) && (player !== 0 || state.prompt !== null))) ||
-    (state.phase === 'ramsch' && (state.ausspl + state.schieberStep) % 3 === player);
-  return active ? 'is-active' : '';
+  const biddingTurn = state.phase === 'bidding' && ((state.saho && state.sager === player) || (!state.saho && state.hoerer === player));
+  const ramschTurn = state.phase === 'ramsch' && (state.ausspl + state.schieberStep) % 3 === player;
+  const playTurn = state.phase === 'playing' && currentActor(state) === player;
+  const doubleTurn = state.phase === 'kontra' && !!state.prompt && 'actor' in state.prompt && state.prompt.actor === player;
+  return biddingTurn || ramschTurn || playTurn || doubleTurn ? 'is-active' : '';
 }
 
 function renderOpponent(player: number): string {
   const L = lang();
   const side = player === 1 ? 'left' : 'right';
   const cardsLeft = state.cards.slice(player * 10, player * 10 + 10).filter((c) => c >= 0).length;
-  const fan = Array.from({ length: Math.min(cardsLeft, 5) }, () => renderCardBack({ size: 'xs', extraClass: 'fan-card' })).join('');
   const talkRaw = state.tableTalk[player] ?? '';
-  const talk = talkRaw ? localizeTalk(L, talkRaw) : '';
+  let talk = talkRaw ? localizeTalk(L, talkRaw) : '';
   const thinking = thinkingPlayer() === player;
-  const declarer = contractKnown() && state.spieler === player;
+  if (!talk && thinking) talk = '...';
   const active = activeSeatClass(player);
-  const avatarSuit = player === 1 ? 'spades' : 'clubs';
-  const classes = ['seat', `seat-${side}`, active, thinking ? 'is-thinking' : '', declarer ? 'is-declarer' : ''].filter(Boolean).join(' ');
+  const posLabel = player === 1 ? t(L, 'rearhand') : t(L, 'forehand');
+  const dealer = state.geber === player;
+  const back = cardsLeft > 0
+    ? renderCardBack({ size: 'opp' })
+    : '<div class="pc pc-empty pc-opp" aria-hidden="true"></div>';
   return `
-    <div class="${classes}" data-player="${player}">
-      <div class="seat-main">
-        <div class="avatar" aria-hidden="true">${suitSvg(avatarSuit)}</div>
-        <div class="seat-identity">
-          <div class="seat-name-row">
-            <span class="seat-name">${esc(playerName(L, player))}</span>
-            ${dealerChip(player)}
-          </div>
-          <div class="seat-sub">
-            <span class="score-pill" title="${esc(t(L, 'points'))}">${esc(signed(playerScore(player)))}</span>
-            <span class="cards-left">${esc(String(cardsLeft))} ${esc(t(L, 'cards'))}</span>
-          </div>
-        </div>
-        ${thinking ? '<span class="thinking-dots" aria-label="thinking"><i></i><i></i><i></i></span>' : ''}
-      </div>
-      ${talk ? `<div class="talk-bubble" aria-live="polite">${esc(talk)}</div>` : ''}
-      <div class="opp-hand" aria-hidden="true">
-        <div class="opp-fan">${fan}</div>
-        <span class="opp-count">${cardsLeft}</span>
-      </div>
+    <div class="seat seat-${side} ${active}" data-player="${player}">
+      <div class="seat-card-wrap ${active ? 'is-marked' : ''}">${back}</div>
+      <div class="talk-box ${talk ? 'is-visible' : ''}" aria-live="polite">${esc(talk)}</div>
+      <div class="seat-title"><b>${esc(posLabel)}</b> <span>${esc(playerName(L, player))}</span></div>
+      <div class="seat-meta">${cardsLeft} ${esc(t(L, 'cards'))} · ${esc(t(L, 'score'))} ${esc(signed(playerScore(player)))}${dealer ? ` · ${esc(t(L, 'dealer'))}` : ''}</div>
     </div>
   `;
 }
@@ -707,91 +642,76 @@ function currentTrickView(): TrickView {
 
 function centerCaption(): string {
   const L = lang();
-  if (state.phase === 'bidding') {
-    if (state.prompt?.kind === 'bid-say' || state.prompt?.kind === 'bid-accept') return t(L, 'yourTurn');
-    const who = thinkingPlayer();
-    return who !== null ? t(L, 'bidWaiting', { name: playerName(L, who) }) : t(L, 'statusAuction');
-  }
   if (state.phase === 'playing') {
     const actor = currentActor(state);
-    if (actor === 0) return state.vmh === 0 ? t(L, 'leadCard') : t(L, 'playCard');
-    return t(L, 'bidWaiting', { name: playerName(L, actor) });
+    return actor === 0 ? t(L, 'yourTurn') : t(L, 'bidWaiting', { name: playerName(L, actor) });
   }
   if (state.phase === 'trick') {
     const tr = state.tricks[state.stich - 1];
     if (!tr) return '';
     const auto = state.options.takeTrickAfter < 101;
-    return `${t(L, 'trickWonBy', { name: playerName(L, tr.winner), pts: tr.points })} · ${auto ? t(L, 'trickAuto') : t(L, 'trickTap')}`;
+    return auto
+      ? `${t(L, 'trickWonBy', { name: playerName(L, tr.winner), pts: tr.points })} · ${t(L, 'trickAuto')}`
+      : t(L, 'trickWonBy', { name: playerName(L, tr.winner), pts: tr.points });
   }
   if (state.phase === 'discard') {
     return state.discardReason === 'ramsch' ? t(L, 'discardRamschSub') : t(L, 'discardDeclarerSub');
-  }
-  if (state.phase === 'ramsch' && !state.prompt) {
-    const actor = (state.ausspl + state.schieberStep) % 3;
-    return t(L, 'bidWaiting', { name: playerName(L, actor) });
   }
   return '';
 }
 
 function renderCenter(): string {
   const L = lang();
-  const skat = skatDisplay();
-  const cards = skat.cards;
-  const skatHtml = cards
-    ? `${renderTableCard(cards[0], {
-        size: 'sm',
-        faceStyle: state.options.faceStyle,
-        deckStyle: state.options.deckStyle,
-        language: L,
-        extraClass: skat.preview && state.discardSelection[0] !== undefined ? 'pc-preview-pick' : '',
-      })}
-      ${renderTableCard(cards[1], {
-        size: 'sm',
-        faceStyle: state.options.faceStyle,
-        deckStyle: state.options.deckStyle,
-        language: L,
-        extraClass: skat.preview && state.discardSelection[1] !== undefined ? 'pc-preview-pick' : '',
-      })}`
-    : `${renderCardBack({ size: 'sm' })}${renderCardBack({ size: 'sm' })}`;
-
-  const trick = currentTrickView();
+  const inTrick = state.phase === 'playing' || state.phase === 'trick';
   const prev = new Set(ui.prevTrickCards);
+  let cardsHtml = '';
   const nextPrev: number[] = [];
-  const slot = (player: number): string => {
-    const card = trick.byPlayer[player];
-    if (card === null || card === undefined) {
-      return `<div class="trick-slot trick-slot-${player}"><div class="pc pc-empty pc-md"></div></div>`;
-    }
-    nextPrev.push(card);
-    const classes = ['trick-card', trick.complete && trick.winner === player ? 'is-winner' : '', prev.has(card) ? '' : 'card-enter'].filter(Boolean).join(' ');
-    return `<div class="trick-slot trick-slot-${player}">${renderTableCard(card, {
-      size: 'md',
-      faceStyle: state.options.faceStyle,
-      deckStyle: state.options.deckStyle,
-      language: L,
-      extraClass: classes,
-    })}</div>`;
-  };
-  // Update animation memory before the next render. New cards animate once.
-  const html = `
-    <div class="table-center">
-      <div class="skat-zone" aria-label="${esc(t(L, 'skat'))}">
-        <span class="mini-label">${esc(t(L, 'skat'))}</span>
-        <div class="skat-cards">${skatHtml}</div>
-      </div>
-      <div class="trick-zone ${trick.complete ? 'is-complete' : ''} ${state.phase === 'playing' || state.phase === 'trick' ? '' : 'is-idle'}" aria-live="polite">
-        <div class="trick-grid">
-          ${slot(1)}
-          ${slot(0)}
-          ${slot(2)}
-        </div>
-        ${trick.complete ? '' : `<div class="trick-watermark" aria-hidden="true">${suitSvg('spades')}</div>`}
-      </div>
-      <div class="center-caption" aria-live="polite">${esc(centerCaption())}</div>
-    </div>
-  `;
+  if (inTrick) {
+    const trick = currentTrickView();
+    // X11 places cards by seat positions: left opponent, player, right opponent.
+    const slots = [1, 0, 2].map((player) => {
+      const card = trick.byPlayer[player];
+      if (card === null || card === undefined) return '<div class="trick-slot is-empty" aria-hidden="true"></div>';
+      nextPrev.push(card);
+      const classes = [
+        trick.complete && trick.winner === player ? 'is-winner' : '',
+        prev.has(card) ? '' : 'card-enter',
+      ].filter(Boolean).join(' ');
+      return `<div class="trick-slot trick-slot-${player}">${renderTableCard(card, {
+        size: 'md',
+        faceStyle: state.options.faceStyle,
+        deckStyle: state.options.deckStyle,
+        language: L,
+        extraClass: classes,
+      })}</div>`;
+    }).join('');
+    cardsHtml = `<div class="trick-row" aria-label="${esc(t(L, 'statusTrick'))}">${slots}</div>`;
+  } else {
+    const skat = skatDisplay();
+    const cards = skat.cards;
+    const c0 = cards
+      ? renderTableCard(cards[0], {
+          size: 'md',
+          faceStyle: state.options.faceStyle,
+          deckStyle: state.options.deckStyle,
+          language: L,
+          extraClass: skat.preview && state.discardSelection[0] !== undefined ? 'pc-preview-pick' : '',
+        })
+      : renderCardBack({ size: 'md' });
+    const c1 = cards
+      ? renderTableCard(cards[1], {
+          size: 'md',
+          faceStyle: state.options.faceStyle,
+          deckStyle: state.options.deckStyle,
+          language: L,
+          extraClass: skat.preview && state.discardSelection[1] !== undefined ? 'pc-preview-pick' : '',
+        })
+      : renderCardBack({ size: 'md' });
+    cardsHtml = `<div class="skat-row" aria-label="${esc(t(L, 'skat'))}">${c0}${c1}</div>`;
+  }
   ui.prevTrickCards = nextPrev;
-  return html;
+  const cap = centerCaption();
+  return `<div class="table-center">${cardsHtml}${cap ? `<div class="center-caption" aria-live="polite">${esc(cap)}</div>` : ''}</div>`;
 }
 
 function visibleHandCards(): number[] {
@@ -806,8 +726,7 @@ function renderHand(): string {
   const info = isHumanTurn ? getHumanTurnInfo(state) : { legal: [] as number[], hint: null as number | null };
   const legal = new Set(info.legal);
   const hints = new Set([state.hintcard[0], state.hintcard[1]].filter((c) => c >= 0));
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
-  const cardsHtml = hand.map((card, i) => {
+  const cardsHtml = hand.map((card) => {
     const extra: string[] = [];
     let action: 'play-card' | 'discard-card' | undefined;
     let disabled = true;
@@ -832,23 +751,14 @@ function renderHand(): string {
       language: L,
       extraClass: extra.join(' '),
       disabled,
-      indexLabel: keys[i] ?? '',
       action,
     });
   }).join('');
-  const active = isHumanTurn || isDiscard;
-  const score = playerScore(0);
-  const yourTurnPill = isHumanTurn ? `<span class="turn-pill">${esc(t(L, 'yourTurn'))}</span>` : '';
+  const metaLeft = `${t(L, 'player')} · ${t(L, 'score')} ${signed(playerScore(0))}${state.geber === 0 ? ` · ${t(L, 'dealer')}` : ''}`;
   return `
     <div class="hand-zone ${ui.dealFlash ? 'deal-flash' : ''}">
       <div class="hand-meta">
-        <div class="hand-identity">
-          <span class="hand-name">${esc(playerName(L, 0))}</span>
-          ${dealerChip(0)}
-          <span class="score-pill">${esc(signed(score))}</span>
-          ${active ? '<span class="your-turn-dot" aria-hidden="true"></span>' : ''}
-        </div>
-        <div class="hand-status">${yourTurnPill}</div>
+        <span class="hand-info">${esc(metaLeft)}</span>
       </div>
       <div class="hand-cards" role="group" aria-label="${esc(t(L, 'hand'))}">${cardsHtml}</div>
     </div>
@@ -862,21 +772,18 @@ function renderActionDock(): string {
     if (p?.kind === 'bid-say') {
       return `
         <div class="action-dock">
-          <span class="dock-context">${esc(t(L, 'currentBid'))} <b>${p.value}</b></span>
-          <button type="button" class="btn btn-primary btn-lg" data-action="bid-say">${esc(t(L, 'bidSay', { v: p.value }))}</button>
-          <button type="button" class="btn" data-action="bid-pass">${esc(t(L, 'bidPass'))}</button>
+          <button type="button" class="btn btn-primary btn-lg" data-action="bid-say" aria-label="${esc(t(L, 'bidSay', { v: p.value }))}">${p.value}</button>
+          <button type="button" class="btn btn-lg" data-action="bid-pass">${esc(t(L, 'bidPass'))}</button>
         </div>`;
     }
     if (p?.kind === 'bid-accept') {
       return `
         <div class="action-dock">
-          <span class="dock-context">${esc(playerName(L, p.sager))}: <b>${p.value}</b></span>
-          <button type="button" class="btn btn-primary btn-lg" data-action="bid-accept">${esc(t(L, 'bidAccept', { v: p.value }))}</button>
-          <button type="button" class="btn" data-action="bid-pass">${esc(t(L, 'bidPass'))}</button>
+          <button type="button" class="btn btn-primary btn-lg" data-action="bid-accept" aria-label="${esc(t(L, 'bidAccept'))} ${p.value}">${esc(t(L, 'bidAccept'))}</button>
+          <button type="button" class="btn btn-lg" data-action="bid-pass">${esc(t(L, 'bidPass'))}</button>
         </div>`;
     }
-    const who = thinkingPlayer();
-    return `<div class="action-dock"><div class="dock-status"><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(who !== null ? t(L, 'bidWaiting', { name: playerName(L, who) }) : t(L, 'statusAuction'))}</div></div>`;
+    return '<div class="action-dock action-dock-quiet"></div>';
   }
   if (state.phase === 'discard' && p?.kind === 'discard') {
     const n = state.discardSelection.length;
@@ -893,33 +800,25 @@ function renderActionDock(): string {
           ${ui.discardError ? `<span class="inline-error" role="alert">${esc(ui.discardError)}</span>` : ''}
         </div>
         <div class="discard-actions">
-          <button type="button" class="btn btn-ghost" data-action="discard-clear" ${n === 0 ? 'disabled' : ''}>${esc(t(L, 'cancel'))}</button>
+          <button type="button" class="btn" data-action="discard-clear" ${n === 0 ? 'disabled' : ''}>${esc(t(L, 'cancel'))}</button>
           <button type="button" class="btn btn-primary btn-lg" data-action="discard-done" ${n === 2 ? '' : 'disabled'}>${esc(t(L, 'discardDone'))}</button>
         </div>
       </div>`;
   }
   if (state.phase === 'playing') {
     const actor = currentActor(state);
-    if (actor === 0) {
-      if (state.options.hints && state.hintcard[0] >= 0) {
-        return `<div class="action-dock"><span class="hint-chip">✦ ${esc(t(L, 'discardHint'))}: ${esc(cardLabel(state.hintcard[0]))}</span></div>`;
-      }
-      return `<div class="action-dock action-dock-quiet"></div>`;
+    if (actor === 0 && state.options.hints && state.hintcard[0] >= 0) {
+      return `<div class="action-dock"><span class="hint-chip">${esc(t(L, 'discardHint'))}: ${esc(cardLabel(state.hintcard[0]))}</span></div>`;
     }
-    return `<div class="action-dock action-dock-quiet"></div>`;
+    return '<div class="action-dock action-dock-quiet"></div>';
   }
   if (state.phase === 'trick') {
-    const auto = state.options.takeTrickAfter < 101;
     return `
       <div class="action-dock">
-        <button type="button" class="btn btn-primary btn-lg" data-action="collect-trick">${esc(auto ? t(L, 'trickAuto') : t(L, 'trickTap'))}</button>
+        <button type="button" class="btn btn-primary btn-lg" data-action="collect-trick">${esc(t(L, 'collectTrick'))}</button>
       </div>`;
   }
-  if (state.phase === 'ramsch') {
-    const actor = (state.ausspl + state.schieberStep) % 3;
-    return `<div class="action-dock"><div class="dock-status"><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(t(L, 'bidWaiting', { name: playerName(L, actor) }))}</div></div>`;
-  }
-  return `<div class="action-dock action-dock-quiet"></div>`;
+  return '<div class="action-dock action-dock-quiet"></div>';
 }
 
 function renderTable(): string {
@@ -927,17 +826,7 @@ function renderTable(): string {
   if (state.phase === 'playing' && currentActor(state) === 0) ensureHumanTurnPrepared(state);
   return `
     <section class="table phase-${esc(state.phase)} ${ui.dealFlash ? 'deal-flash' : ''}" data-action="table-collect" aria-label="${esc(t(L, 'appName'))}">
-      <div class="table-texture" aria-hidden="true"></div>
-      <div class="table-topline">
-        <div class="round-info">
-          <span class="round-dealer">${esc(t(L, 'dealer'))}: <b>${esc(playerName(L, state.geber))}</b></span>
-          <span class="mode-chips">${modeChips()}</span>
-        </div>
-        ${contractBanner()}
-        <div class="round-info round-info-right">
-          <span class="round-phase">${esc(t(L, phaseStatusKey()))}</span>
-        </div>
-      </div>
+      ${tableTopline()}
       <div class="table-grid">
         ${renderOpponent(1)}
         ${renderCenter()}
@@ -957,7 +846,7 @@ function modalShell(content: string, opts: { kind?: string; label?: string; clos
   const label = opts.label ?? '';
   const closeBtn = opts.closeAction === null
     ? ''
-    : `<button type="button" class="modal-close" data-action="${opts.closeAction ?? 'close-overlay'}" aria-label="${esc(t(lang(), 'close'))}">${icon('close')}</button>`;
+    : `<button type="button" class="modal-close" data-action="${opts.closeAction ?? 'close-overlay'}" aria-label="${esc(t(lang(), 'close'))}">X</button>`;
   return `
     <div class="modal-layer" data-action="backdrop-close">
       <div class="modal-panel ${opts.kind ?? ''}" role="dialog" aria-modal="true" aria-label="${esc(label)}">
@@ -972,20 +861,21 @@ function renderWelcome(): string {
   return modalShell(
     `
       <div class="welcome">
-        <div class="welcome-mark" aria-hidden="true">${suitSvg('spades')}</div>
+        <div class="x11-title">X S K A T<span class="x11-version">1.7.2</span></div>
         <div class="eyebrow">${esc(t(L, 'welcomeEyebrow'))}</div>
-        <h1 class="welcome-title">${esc(t(L, 'welcomeTitle'))}</h1>
-        <p class="welcome-body">${esc(t(L, 'welcomeBody'))}</p>
+        <div class="inset welcome-info">
+          <p class="welcome-body">${esc(t(L, 'welcomeBody'))}</p>
+        </div>
         <ul class="welcome-features">
-          <li>${suitSvg('clubs')}<span>${esc(t(L, 'welcomeFeatures1'))}</span></li>
-          <li>${suitSvg('hearts')}<span>${esc(t(L, 'welcomeFeatures2'))}</span></li>
-          <li>${suitSvg('diamonds')}<span>${esc(t(L, 'welcomeFeatures3'))}</span></li>
+          <li>– ${esc(t(L, 'welcomeFeatures1'))}</li>
+          <li>– ${esc(t(L, 'welcomeFeatures2'))}</li>
+          <li>– ${esc(t(L, 'welcomeFeatures3'))}</li>
         </ul>
         <div class="welcome-actions">
           <button type="button" class="btn btn-primary btn-lg" data-action="welcome-start">${esc(t(L, 'welcomeStart'))}</button>
-          <button type="button" class="btn btn-ghost" data-action="welcome-about">${esc(t(L, 'welcomeAbout'))}</button>
+          <button type="button" class="btn" data-action="welcome-about">${esc(t(L, 'welcomeAbout'))}</button>
         </div>
-        <p class="welcome-foot">${esc(t(L, 'aboutCopyright'))}</p>
+        <p class="welcome-foot">${esc(t(L, 'aboutCopyright'))}<br>${esc(t(L, 'aboutOriginal'))}</p>
       </div>
     `,
     { kind: 'welcome-panel', label: t(L, 'welcomeTitle'), closeAction: null },
@@ -1303,24 +1193,38 @@ function renderMenuOverlay(): string {
   const canLast = state.phase === 'playing' && state.stich > 1;
   const canSort = state.phase !== 'playing' && state.phase !== 'trick' && state.phase !== 'result' && state.trumpf !== TRUMP.RAMSCH;
   const sortLabel = state.sort2[0] === 0 ? t(L, 'menuSortForNull') : t(L, 'menuSortNormal');
-  const items: string[] = [
-    `<button type="button" class="menu-item" data-action="menu-new-game">${icon('newgame')}<span><b>${esc(t(L, 'menuNewGame'))}</b><small>${esc(t(L, 'newGameConfirmBody'))}</small></span></button>`,
-    `<button type="button" class="menu-item" data-action="menu-options">${icon('settings')}<span><b>${esc(t(L, 'menuOptions'))}</b><small>${esc(t(L, 'optionsSubtitle'))}</small></span></button>`,
-    `<button type="button" class="menu-item" data-action="menu-last-trick" ${canLast ? '' : 'disabled'}>${icon('history')}<span><b>${esc(t(L, 'menuLastTrick'))}</b><small>${esc(t(L, 'logTricks'))}</small></span></button>`,
-    `<button type="button" class="menu-item" data-action="menu-sort" ${canSort ? '' : 'disabled'}>${icon('sort')}<span><b>${esc(sortLabel)}</b><small>${esc(t(L, 'optionsSort'))}</small></span></button>`,
-    `<button type="button" class="menu-item" data-action="open-list">${icon('list')}<span><b>${esc(t(L, 'menuList'))}</b><small>${esc(t(L, 'listSubtitle'))}</small></span></button>`,
-    `<button type="button" class="menu-item" data-action="open-stats">${icon('stats')}<span><b>${esc(t(L, 'menuStatistics'))}</b><small>${esc(t(L, 'statsTitle'))}</small></span></button>`,
-    `<button type="button" class="menu-item" data-action="open-log">${icon('book')}<span><b>${esc(t(L, 'menuLog'))}</b><small>${esc(t(L, 'logSubtitle'))}</small></span></button>`,
-    `<button type="button" class="menu-item" data-action="open-about">${icon('info')}<span><b>${esc(t(L, 'menuAbout'))}</b><small>${esc(t(L, 'rulesShort'))}</small></span></button>`,
+  const item = (action: string, label: string, extra = '') =>
+    `<button type="button" class="menu-item" data-action="${action}" ${extra}>${esc(label)}</button>`;
+  const gameItems = [
+    item('menu-new-game', t(L, 'menuNewGame')),
+    item('menu-options', t(L, 'menuOptions')),
+    item('menu-last-trick', t(L, 'menuLastTrick'), canLast ? '' : 'disabled'),
+    item('menu-sort', sortLabel, canSort ? '' : 'disabled'),
   ];
-  if (ui.installAvailable && !ui.standalone) {
-    items.splice(1, 0, `<button type="button" class="menu-item menu-item-install" data-action="menu-install">${icon('download')}<span><b>${esc(t(L, 'menuInstall'))}</b><small>${esc(t(L, 'installPrompt'))}</small></span></button>`);
-  }
+  const infoItems = [
+    item('open-list', t(L, 'menuList')),
+    item('open-stats', t(L, 'menuStatistics')),
+    item('open-log', t(L, 'menuLog')),
+    item('open-about', t(L, 'menuAbout')),
+  ];
+  const appItems: string[] = [];
+  if (ui.installAvailable && !ui.standalone) appItems.push(item('menu-install', t(L, 'menuInstall')));
   return modalShell(
-    `${overlayHead(t(L, 'appName'), t(L, 'menuTitle'))}
-     <div class="menu-list">${items.join('')}</div>
-     <div class="modal-foot-note muted small">${esc(t(L, 'aboutVersion'))}${ui.standalone ? ` · ${esc(t(L, 'menuInstalled'))}` : ''}</div>`,
-    { kind: 'menu-modal', label: t(L, 'menuTitle') },
+    `<div class="x11-title">X S K A T<span class="x11-version">1.7.2</span></div>
+     <div class="menu-copyright inset">
+       <div>${esc(t(L, 'aboutCopyright'))}</div>
+       <div>${esc(t(L, 'aboutVersion'))}</div>
+     </div>
+     <div class="menu-section-label">${esc(t(L, 'menuSectionGame'))}</div>
+     <div class="menu-list">${gameItems.join('')}</div>
+     <div class="menu-section-label">${esc(t(L, 'menuSectionInfo'))}</div>
+     <div class="menu-list">${infoItems.join('')}</div>
+     ${appItems.length ? `<div class="menu-section-label">${esc(t(L, 'menuSectionApp'))}</div><div class="menu-list">${appItems.join('')}</div>` : ''}
+     <div class="menu-foot-note center-text">${esc(t(L, 'menuHintLine'))}</div>
+     <div class="modal-actions menu-actions">
+       <button type="button" class="btn btn-primary" data-action="close-overlay">${esc(t(L, 'menuContinue'))}</button>
+     </div>`,
+    { kind: 'menu-modal narrow', label: t(L, 'menuTitle') },
   );
 }
 
@@ -1350,15 +1254,17 @@ function renderOptionsOverlay(): string {
     { value: 'en', label: 'English' },
   ]);
   const deck = segmented('deckStyle', o.deckStyle, [
+    { value: 'german', label: t(L, 'deckGerman') },
     { value: 'tournament', label: t(L, 'deckTournament') },
     { value: 'french', label: t(L, 'deckFrench') },
-    { value: 'german', label: t(L, 'deckGerman') },
   ]);
-  const faces = segmented('faceStyle', o.faceStyle, [
-    { value: 'BDK', label: 'B, D, K' },
-    { value: 'JQK', label: 'J, Q, K' },
-    { value: 'UOK', label: 'U, O, K' },
-  ]);
+  const faces = o.deckStyle === 'german'
+    ? `<span class="option-value">${esc(t(L, 'optionsFacesGerman'))}</span>`
+    : segmented('faceStyle', o.faceStyle, [
+        { value: 'BDK', label: 'B, D, K' },
+        { value: 'JQK', label: 'J, Q, K' },
+        { value: 'UOK', label: 'U, O, K' },
+      ]);
   const sort = segmented('alternateSort', o.alternateSort, [
     { value: 0, label: t(L, 'sortSequential') },
     { value: 1, label: t(L, 'sortAlternating') },
@@ -1464,7 +1370,7 @@ function renderListOverlay(): string {
   }).join('');
   const totalCells = [0, 1, 2].map((p) => `<td class="num total-cell">${esc(signed(currentTotals[p]))}</td>`).join('');
   return modalShell(
-    `${overlayHead(t(L, 'menuList'), t(L, 'listTitle'), t(L, 'listSubtitle'))}
+    `${overlayHead(t(L, 'appName'), t(L, 'listTitle'), t(L, 'listSubtitle'))}
      <div class="table-scroll">
        <table class="data-table list-table">
          <thead>
@@ -1674,7 +1580,7 @@ function renderStatsOverlay(): string {
   const L = lang();
   const body = ui.statsTab === 'points' ? renderStatsPoints() : renderStatsGames();
   return modalShell(
-    `${overlayHead(t(L, 'menuStatistics'), t(L, 'statsTitle'), ui.statsTab === 'points' ? t(L, 'statsPoints') : t(L, 'statsGames', { name: ui.statPlayer === -1 ? t(L, 'statsAll') : playerName(L, ui.statPlayer) }))}
+    `${overlayHead(t(L, 'appName'), t(L, 'statsTitle'), ui.statsTab === 'points' ? t(L, 'statsPoints') : t(L, 'statsGames', { name: ui.statPlayer === -1 ? t(L, 'statsAll') : playerName(L, ui.statPlayer) }))}
      ${body}
      <div class="modal-actions">
        <button type="button" class="btn btn-ghost-danger" data-action="stats-delete">${icon('delete')}<span>${esc(t(L, 'statsDelete'))}</span></button>
@@ -1714,7 +1620,7 @@ function renderProtocolOverlay(): string {
   const L = lang();
   if (!protocolHasGame()) {
     return modalShell(
-      `${overlayHead(t(L, 'menuLog'), t(L, 'logTitle'), t(L, 'logSubtitle'))}
+      `${overlayHead(t(L, 'appName'), t(L, 'logTitle'), t(L, 'logSubtitle'))}
        <p class="empty-state">${esc(t(L, 'logNoGame'))}</p>
        <div class="modal-actions"><button type="button" class="btn btn-primary" data-action="close-overlay">${esc(t(L, 'logContinue'))}</button></div>`,
       { kind: 'wide log-modal', label: t(L, 'logTitle') },
@@ -1798,7 +1704,7 @@ function renderProtocolOverlay(): string {
   const cardChip = (card: number) => `<span class="pcard-chip ${suitColorClass(state.options.deckStyle, card >> 3)}">${suitSvg(suitGlyphKind(state.options.deckStyle, card >> 3), 'pcard-suit')}<b>${esc(rankLabel(state.options.faceStyle, card & 7))}</b></span>`;
   const valueText = p.gewonn ? p.spwert : -p.spwert;
   return modalShell(
-    `${overlayHead(t(L, 'menuLog'), t(L, 'logTitle'), t(L, 'logSubtitle'))}
+    `${overlayHead(t(L, 'appName'), t(L, 'logTitle'), t(L, 'logSubtitle'))}
      <div class="protocol-summary">
        <div class="protocol-contract">
          ${contractIcon(c.trumpf)}
@@ -1845,7 +1751,7 @@ function renderReplayOverlay(): string {
     { id: 3, label: t(L, 'replayFromAndroida'), hint: '' },
   ];
   return modalShell(
-    `${overlayHead(t(L, 'resultReplay'), t(L, 'replayTitle'), t(L, 'replaySubtitle'))}
+    `${overlayHead(t(L, 'appName'), t(L, 'replayTitle'), t(L, 'replaySubtitle'))}
      <div class="replay-choices">
        ${choices.map((c) => `<button type="button" class="replay-choice ${ui.replayFrom === c.id ? 'is-selected' : ''}" data-action="replay-select" data-from="${c.id}" aria-pressed="${ui.replayFrom === c.id}">
          <span class="replay-avatar">${c.id === 2 ? suitSvg('spades') : '<span class="replay-glyph">A</span>'}</span>
@@ -1877,7 +1783,7 @@ function renderLastTrickOverlay(): string {
     <p class="muted small center-text">${esc(t(L, 'trickWonBy', { name: playerName(L, tr.winner), pts: tr.points }))}</p>`;
   }
   return modalShell(
-    `${overlayHead(t(L, 'menuLastTrick'), t(L, 'menuLastTrick'), '')}
+    `${overlayHead(t(L, 'appName'), t(L, 'menuLastTrick'), '')}
      ${inner}
      <div class="modal-actions"><button type="button" class="btn btn-primary" data-action="close-overlay">${esc(t(L, 'continue'))}</button></div>`,
     { kind: 'narrow', label: t(L, 'menuLastTrick') },
@@ -1887,25 +1793,26 @@ function renderLastTrickOverlay(): string {
 function renderAboutOverlay(): string {
   const L = lang();
   return modalShell(
-    `${overlayHead(t(L, 'menuAbout'), t(L, 'aboutTitle'), t(L, 'aboutVersion'))}
+    `${overlayHead(t(L, 'appName'), t(L, 'aboutTitle'), t(L, 'aboutVersion'))}
      <div class="about-body">
-       <section class="about-section">
+       <section class="about-section inset">
          <div class="about-copyright">${esc(t(L, 'aboutCopyright'))}</div>
          <p>${esc(t(L, 'aboutLicense1'))}<br />${esc(t(L, 'aboutLicense2'))}</p>
-         <p class="muted small">${esc(t(L, 'aboutPort'))}</p>
+         <p>${esc(t(L, 'aboutPort'))}</p>
          <div class="about-links">
            <a href="https://github.com/rnauber/xskat-android" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aboutSource'))} ↗</a>
-           <a href="http://www.xskat.de/android.html" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aboutOriginal'))} ↗</a>
+           <a href="https://github.com/dm3jan/xskat" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aboutX11Source'))} ↗</a>
+           <a href="https://commons.wikimedia.org/wiki/Category:German_Skat_cards_(set_by_Mfrasca)" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aboutDeckSource'))} ↗</a>
          </div>
        </section>
-       <section class="about-section">
+       <section class="about-section inset">
+         <h3>${esc(t(L, 'aboutDeckTitle'))}</h3>
+         <p>${esc(t(L, 'aboutDeck'))}</p>
+       </section>
+       <section class="about-section inset">
          <h3>${esc(t(L, 'aboutRulesTitle'))}</h3>
          <p>${esc(t(L, 'aboutRules'))}</p>
          <p class="muted small">${esc(t(L, 'aboutShortcuts'))}</p>
-       </section>
-       <section class="about-section">
-         <h3>${esc(t(L, 'menuRules'))}</h3>
-         <p class="muted small">${esc(t(L, 'rulesShort'))}</p>
        </section>
      </div>
      <div class="modal-actions"><button type="button" class="btn btn-primary" data-action="close-overlay">${esc(t(L, 'close'))}</button></div>`,
@@ -1934,7 +1841,7 @@ function renderModalRoot(): string {
 
 function renderToast(): string {
   if (!ui.toast) return '';
-  return `<div class="toast toast-${ui.toast.kind}" role="status">${icon(ui.toast.kind === 'error' ? 'info' : 'info')}<span>${esc(ui.toast.text)}</span></div>`;
+  return `<div class="toast toast-${ui.toast.kind}" role="status"><span>${esc(ui.toast.text)}</span></div>`;
 }
 
 function renderPwaStrip(): string {

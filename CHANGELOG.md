@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.7.2 — 2026-12-25
+
+X11 Edition rework — visual and asset overhaul toward the original X11 XSkat 4.0
+(Gunter Gerhardt), with rules/AI unchanged.
+
+### Added
+
+- Default **German deck in Altenburger style**: Gunter Gerhardt's freely licensed
+  German Skat cards (CC BY-SA 3.0, Wikimedia Commons), 32 cards as high-resolution
+  PNGs. Original ASS Altenburger artwork is copyrighted and not included.
+- X11 French / Tournament decks: original X11 court bitmaps (mirrored to
+  double-ended cards), four-corner rank indices, exact X11 pip placement tables
+  and the X11 four-colour / two-colour palettes.
+- Original X11 castle card back extracted from `cards.c`.
+- Exact X11 bitmap typefaces (`9x15`, `9x15B`, `10x20`, public-domain
+  `font-misc-misc`) converted pixel-for-pixel to WOFF2 via
+  `scripts/build_x11_fonts.py`.
+- `THIRD_PARTY_NOTICES.md` documenting every asset, font, licence and change.
+- Dedicated `src/assets/fonts`, `src/assets/cards/german`, `src/assets/cards/x11`.
+
+### Changed
+
+- Full UI restyle to X11 / Motif character: flat `#cccccc` workspace, 3D bevel
+  buttons with red focus/pressed mark, square dialogs with black borders, X11
+  bitmap-font hierarchy, `Rearhand`/`Forehand` (`Hinterhand`/`Vorhand`) seats and
+  red corner brackets for the active player.
+- Unified centre stage: Skat is shown during bidding/discard/declaration and
+  replaced by the trick row during play, as in X11; trick cards sit touching in
+  three seat slots with a red winner outline and plain-text caption.
+- Welcome, menu, options, about, result, discard, announcement, stats, list, log
+  and replay screens converted to Motif grey dialogs; X11 menu wording and
+  groupings (`A mouse click or ESC / F1…`).
+- X11 wording/punctuation in both languages (`It's your turn !`, `Du bist dran !`,
+  `Overbid !`, `Überreizt !`, `Passe`, numeric bid buttons, `Yes`/`Ja`).
+- German deck is the default for new installs; French 4-colour and 2-colour decks
+  follow the original X11 card faces; card-letter options apply to French decks
+  only (German deck has U/O/K baked into the artwork).
+- Responsive layout retuned for X11 proportions on desktop and a fit-to-viewport
+  overlapping hand on 390×844 phones.
+
+### Kept
+
+- Rules, AI heuristics, PRNG, list/statistics/protocol format, replay, autosave,
+  hints, discard undo, keyboard shortcuts, PWA install/offline behaviour and all
+  35 engine tests (7,119 assertions).
+
 ## 1.7.1 — 2026-12-25
 
 First web/PWA release, ported from XSkat Android 1.7 (Gunter Gerhardt; Android
