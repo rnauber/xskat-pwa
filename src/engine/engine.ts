@@ -584,6 +584,7 @@ export function swapDiscardCard(state: EngineState, cardId: number): number | nu
   const slot = state.drkcd === 1 ? 31 : 30;
   const pickedUp = state.cards[slot];
   swapCards(state, idx, slot);
+  sortHand(state, 0);
   state.drkcd = slot === 30 ? 1 : 0;
   state.discardSwaps++;
   state.hintcard = [-1, -1];

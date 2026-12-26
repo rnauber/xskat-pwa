@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Larger cards**: increased playing-card sizes across desktop, tablet and phone
+  layouts (desktop hand up to 112 px, opponent backs 122 px, stage 136 px) while
+  keeping the full table and two-row phone hand within 390×844 and 360×740.
+
+### Fixed
+
+- **Put down hand ordering**: each Skat pickup now re-sorts the hand immediately
+  (matching XSkat's `initscr(0, 1)` after `hndl_druecken`), so picked-up cards no
+  longer appear out of order during discard.
+- **Declarer and game visibility**: the table topline now names the auction
+  winner and the declared game (`Alleinspieler: Androida · Spiel: Rot · Reizwert 20`),
+  and the declarer seat is marked in red; card counts use proper singular/plural
+  forms (`1 card` / `1 Karte`).
+
 ## 1.7.3 — 2026-12-25
 
 Card readability and language polish, discard-flow fix, and options dialog

@@ -423,6 +423,15 @@ function contractKnown(): boolean {
   return ['declaration', 'kontra', 'playing', 'trick', 'result', 'ramsch'].includes(state.phase);
 }
 
+/** Auction winner, or null before the auction resolves and during Ramsch. */
+function declarerPlayer(): number | null {
+  if (state.trumpf === TRUMP.RAMSCH) return null;
+  if (!['hand-choice', 'discard', 'announce', 'declaration', 'kontra', 'playing', 'trick', 'result'].includes(state.phase)) {
+    return null;
+  }
+  return state.spieler >= 0 ? state.spieler : null;
+}
+
 function contractView(): ContractView {
   return {
     trumpf: state.trumpf,
@@ -581,12 +590,31 @@ function modeChips(): string {
 function tableTopline(): string {
   const L = lang();
   const dealer = `${t(L, 'dealer')}: ${playerName(L, state.geber)}`;
-  let center = t(L, phaseStatusKey());
+  const declarer = declarerPlayer();
+  let center = '';
   if (contractKnown()) {
-    center = contractText(contractView());
-    if (state.trumpf !== TRUMP.RAMSCH && state.reizp >= 0) center += ` · ${t(L, 'bidChip')} ${currentBidValue()}`;
+    const contract = contractText(contractView());
+    if (state.trumpf === TRUMP.RAMSCH) {
+      center = `${t(L, 'game')}: ${contract}`;
+    } else {
+      const parts: string[] = [];
+      if (declarer !== null) parts.push(`${t(L, 'declarer')}: ${playerName(L, declarer)}`);
+      parts.push(`${t(L, 'game')}: ${contract}`);
+      if (state.reizp >= 0) parts.push(`${t(L, 'bidChip')} ${currentBidValue()}`);
+      center = parts.join(' · ');
+    }
+  } else if (declarer !== null) {
+    const parts = [
+      `${t(L, 'declarer')}: ${playerName(L, declarer)}`,
+      t(L, phaseStatusKey()),
+    ];
+    if (state.reizp >= 0) parts.push(`${t(L, 'bidChip')} ${currentBidValue()}`);
+    center = parts.join(' · ');
   } else if (state.phase === 'bidding' || state.phase === 'hand-choice' || state.phase === 'discard' || state.phase === 'announce') {
-    center += ` · ${currentBidValue()}`;
+    const bid = state.reizp >= 0 ? ` · ${t(L, 'bidChip')} ${currentBidValue()}` : '';
+    center = `${t(L, phaseStatusKey())}${bid}`;
+  } else {
+    center = t(L, phaseStatusKey());
   }
   return `
     <div class="table-topline">
@@ -616,20 +644,22 @@ function renderOpponent(player: number): string {
   const active = activeSeatClass(player);
   const posLabel = player === 1 ? t(L, 'rearhand') : t(L, 'forehand');
   const dealer = state.geber === player;
+  const isDeclarer = declarerPlayer() === player;
   const back = cardsLeft > 0
     ? renderCardBack({ size: 'opp' })
     : '<div class="pc pc-empty pc-opp" aria-hidden="true"></div>';
+  const metaItems: string[] = [];
+  if (isDeclarer) metaItems.push(`<span class="meta-item meta-declarer">${esc(t(L, 'declarer'))}</span>`);
+  metaItems.push(`<span class="meta-item">${cardsLeft} ${esc(t(L, cardsLeft === 1 ? 'card' : 'cards'))}</span>`);
+  metaItems.push(`<span class="meta-item">${esc(t(L, 'score'))} ${esc(signed(playerScore(player)))}</span>`);
+  if (dealer) metaItems.push(`<span class="meta-item">${esc(t(L, 'dealer'))}</span>`);
+  const metaHtml = metaItems.join('<span class="meta-sep" aria-hidden="true">·</span>');
   return `
     <div class="seat seat-${side} ${active}" data-player="${player}">
       <div class="seat-card-wrap ${active ? 'is-marked' : ''}">${back}</div>
       <div class="talk-box ${talk ? 'is-visible' : ''}" aria-live="polite">${esc(talk)}</div>
       <div class="seat-title"><b>${esc(posLabel)}</b> <span>${esc(playerName(L, player))}</span></div>
-      <div class="seat-meta">
-        <span class="meta-item">${cardsLeft} ${esc(t(L, 'cards'))}</span>
-        <span class="meta-sep" aria-hidden="true">·</span>
-        <span class="meta-item">${esc(t(L, 'score'))} ${esc(signed(playerScore(player)))}</span>
-        ${dealer ? `<span class="meta-sep" aria-hidden="true">·</span><span class="meta-item">${esc(t(L, 'dealer'))}</span>` : ''}
-      </div>
+      <div class="seat-meta">${metaHtml}</div>
     </div>
   `;
 }
@@ -785,7 +815,12 @@ function renderHand(): string {
       action,
     });
   }).join('');
-  const metaLeft = `${t(L, 'player')} · ${t(L, 'score')} ${signed(playerScore(0))}${state.geber === 0 ? ` · ${t(L, 'dealer')}` : ''}`;
+  const metaLeft = [
+    t(L, 'player'),
+    ...(declarerPlayer() === 0 ? [t(L, 'declarer')] : []),
+    `${t(L, 'score')} ${signed(playerScore(0))}`,
+    ...(state.geber === 0 ? [t(L, 'dealer')] : []),
+  ].join(' · ');
   return `
     <div class="hand-zone ${ui.dealFlash ? 'deal-flash' : ''}">
       <div class="hand-meta">

@@ -685,14 +685,16 @@ describe('engine state machine', () => {
     expect(confirmDiscard(s)).toBe('state');
 
     expect(swapDiscardCard(s, hand[0])).toBe(skat[0]);
-    expect(s.cards[0]).toBe(skat[0]);
+    expect(s.cards.slice(0, 10)).toContain(skat[0]);
+    expect(s.cards.slice(0, 10)).not.toContain(hand[0]);
     expect(s.cards[30]).toBe(hand[0]);
     expect(s.drkcd).toBe(1);
     expect(s.discardSwaps).toBe(1);
     expect(confirmDiscard(s)).toBe('state');
 
     expect(swapDiscardCard(s, hand[1])).toBe(skat[1]);
-    expect(s.cards[1]).toBe(skat[1]);
+    expect(s.cards.slice(0, 10)).toContain(skat[1]);
+    expect(s.cards.slice(0, 10)).not.toContain(hand[1]);
     expect(s.cards[31]).toBe(hand[1]);
     expect(s.drkcd).toBe(0);
     expect(s.discardSwaps).toBe(2);
@@ -710,14 +712,45 @@ describe('engine state machine', () => {
     expect(s.gespcd[skat[1]]).toBe(0);
   });
 
+  test('discard swaps keep the hand in sorted order after every pickup', () => {
+    const { s, hand } = craftedDiscard();
+    swapDiscardCard(s, hand[0]);
+    expect(s.cards.slice(0, 10)).toEqual([
+      makeCard(3, RANK.TEN),
+      makeCard(3, RANK.KING),
+      makeCard(2, RANK.ACE),
+      makeCard(2, RANK.TEN),
+      makeCard(1, RANK.ACE),
+      makeCard(1, RANK.TEN),
+      makeCard(0, RANK.ACE),
+      makeCard(0, RANK.TEN),
+      makeCard(0, RANK.KING),
+      makeCard(0, RANK.SEVEN),
+    ]);
+
+    swapDiscardCard(s, hand[1]);
+    expect(s.cards.slice(0, 10)).toEqual([
+      makeCard(3, RANK.KING),
+      makeCard(3, RANK.SEVEN),
+      makeCard(2, RANK.ACE),
+      makeCard(2, RANK.TEN),
+      makeCard(1, RANK.ACE),
+      makeCard(1, RANK.TEN),
+      makeCard(0, RANK.ACE),
+      makeCard(0, RANK.TEN),
+      makeCard(0, RANK.KING),
+      makeCard(0, RANK.SEVEN),
+    ]);
+  });
+
   test('a picked-up Skat card may be swapped back before confirming, still after two pickups', () => {
     const { s, hand, skat } = craftedDiscard();
     swapDiscardCard(s, hand[0]);
     swapDiscardCard(s, hand[1]);
-    expect(s.cards[0]).toBe(skat[0]);
     // Cursor is back on slot 0: putting the picked-up Skat card back trades it for hand[0].
     expect(swapDiscardCard(s, skat[0])).toBe(hand[0]);
-    expect(s.cards[0]).toBe(hand[0]);
+    expect(s.cards.slice(0, 10)).toContain(hand[0]);
+    expect(s.cards.slice(0, 10)).not.toContain(skat[0]);
     expect(s.cards[30]).toBe(skat[0]);
     expect(s.drkcd).toBe(1);
     expect(s.discardSwaps).toBe(3);
@@ -767,7 +800,7 @@ describe('engine state machine', () => {
     expect(returnToDiscard(s)).toBe(true);
     const picked = swapDiscardCard(s, s.cards[0]);
     if (picked === null) throw new Error('expected a Skat card to be picked up');
-    expect(s.cards[0]).toBe(picked);
+    expect(s.cards.slice(0, 10)).toContain(picked);
     expect(confirmDiscard(s)).toBeNull();
   });
 

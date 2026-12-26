@@ -375,7 +375,7 @@ p {
 .table {
   position: relative;
   width: 100%;
-  max-width: 1100px;
+  max-width: 1200px;
   display: flex;
   flex-direction: column;
   padding: 4px 6px 6px;
@@ -422,7 +422,7 @@ p {
 
 .table-grid {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(0, 390px) minmax(180px, 1fr);
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 430px) minmax(180px, 1fr);
   grid-template-areas: "left center right";
   align-items: start;
   justify-items: center;
@@ -543,6 +543,11 @@ p {
   white-space: nowrap;
 }
 
+.seat-meta .meta-declarer {
+  color: var(--x-red);
+  font-weight: 700;
+}
+
 .seat-meta .meta-sep {
   flex: 0 0 auto;
 }
@@ -550,7 +555,7 @@ p {
 /* Centre stage: either Skat or the current trick, as in XSkat X11 */
 .table-center {
   grid-area: center;
-  --stage-w: clamp(96px, 9vw, 126px);
+  --stage-w: clamp(102px, 9.5vw, 136px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -824,7 +829,7 @@ p {
 }
 
 .hand-cards {
-  --hand-w: clamp(80px, 8.2vw, 104px);
+  --hand-w: clamp(84px, 8.8vw, 112px);
   --hand-gap: clamp(4px, 0.45vw, 5px);
   display: flex;
   align-items: flex-end;
@@ -941,7 +946,7 @@ p {
 }
 
 .pc-opp {
-  --pc-w: 114px;
+  --pc-w: 122px;
 }
 
 /* Size overrides must follow .pc-md so hand and stage scaling wins. */
@@ -2598,23 +2603,23 @@ p {
   }
 
   .table-grid {
-    grid-template-columns: minmax(140px, 1fr) minmax(0, 320px) minmax(140px, 1fr);
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 340px) minmax(140px, 1fr);
     gap: 0 8px;
   }
 
   .table-center {
-    --stage-w: clamp(84px, 11vw, 100px);
+    --stage-w: clamp(88px, 11.4vw, 106px);
     padding-top: 20px;
-    min-height: 228px;
+    min-height: 238px;
   }
 
   .pc-opp,
   .pc-back.pc-opp {
-    --pc-w: 96px;
+    --pc-w: 102px;
   }
 
   .hand-cards {
-    --hand-w: clamp(58px, 8.8vw, 88px);
+    --hand-w: clamp(60px, 8.9vw, 90px);
     --hand-gap: clamp(2px, 0.7vw, 6px);
   }
 }
@@ -2624,19 +2629,19 @@ p {
    single 10-card row tiny. Short/wide tablet viewports keep the rules above. */
 @media (min-width: 721px) and (max-width: 900px) and (min-height: 850px) {
   .table-grid {
-    grid-template-columns: minmax(140px, 1fr) minmax(0, 360px) minmax(140px, 1fr);
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 384px) minmax(140px, 1fr);
     gap: 0 10px;
   }
 
   .table-center {
-    --stage-w: clamp(100px, 13vw, 116px);
+    --stage-w: clamp(104px, 13.5vw, 122px);
     padding-top: 26px;
-    min-height: 270px;
+    min-height: 278px;
   }
 
   .pc-opp,
   .pc-back.pc-opp {
-    --pc-w: clamp(96px, 12.5vw, 112px);
+    --pc-w: clamp(100px, 13vw, 120px);
   }
 
   .seat {
@@ -2665,7 +2670,7 @@ p {
   }
 
   .hand-cards {
-    --hand-w: clamp(86px, 12.5vw, 104px);
+    --hand-w: clamp(90px, 13vw, 112px);
     display: grid;
     grid-template-columns: repeat(5, var(--hand-w));
     align-items: end;
@@ -2765,7 +2770,7 @@ p {
   }
 
   .table-wrap {
-    padding: 2px 4px 6px;
+    padding: 2px 4px 2px;
   }
 
   .table {
@@ -2785,6 +2790,12 @@ p {
     display: none;
   }
 
+  .topline-contract {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
   .table-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
@@ -2800,7 +2811,7 @@ p {
 
   .pc-opp,
   .pc-back.pc-opp {
-    --pc-w: clamp(56px, min(16.5vw, 7.8vh), 72px);
+    --pc-w: clamp(60px, min(17.2vw, 8.1vh), 76px);
   }
 
   .seat-card-wrap.is-marked::before {
@@ -2844,7 +2855,7 @@ p {
   }
 
   .table-center {
-    --stage-w: clamp(80px, min(25vw, 11.5vh), 108px);
+    --stage-w: clamp(84px, min(26vw, 12vh), 114px);
     padding-top: 0;
     gap: 5px;
     min-height: 0;
@@ -2862,7 +2873,7 @@ p {
 
   .action-dock {
     min-height: 56px;
-    margin-top: 6px;
+    margin-top: 2px;
     padding: 6px 2px 2px;
   }
 
@@ -2906,18 +2917,18 @@ p {
   }
 
   .hand-meta {
-    padding: 0 2px 2px;
+    padding: 0 2px 0;
   }
 
   .hand-cards {
-    --hand-w: clamp(52px, min(16.5vw, 7.6vh), 72px);
+    --hand-w: clamp(56px, min(17.2vw, 8.1vh), 76px);
     display: grid;
     grid-template-columns: repeat(5, var(--hand-w));
     align-items: end;
     justify-content: center;
-    gap: 8px 4px;
+    gap: 4px 4px;
     min-height: 0;
-    padding: 12px 2px 2px;
+    padding: 8px 2px 2px;
   }
 
   .pc-hand {
@@ -2935,7 +2946,7 @@ p {
 
   .hand-zone {
     margin-top: auto;
-    padding-top: 4px;
+    padding-top: 0;
   }
 
   /* Dialogs centred like Motif, scrollable on phones */
@@ -3106,7 +3117,7 @@ p {
   }
 
   .last-trick-cell .pc {
-    --pc-w: 70px;
+    --pc-w: 76px;
   }
 
   .about-links a {
@@ -3140,7 +3151,7 @@ p {
   }
 
   .hand-cards {
-    --hand-w: clamp(52px, min(17.2vw, 8.2vh), 68px);
+    --hand-w: clamp(54px, min(17.8vw, 8.6vh), 72px);
     gap: 10px 3px;
   }
 
@@ -3224,11 +3235,11 @@ p {
 
   .pc-opp,
   .pc-back.pc-opp {
-    --pc-w: clamp(54px, min(16.5vw, 7.3vh), 70px);
+    --pc-w: clamp(56px, min(17vw, 7.6vh), 74px);
   }
 
   .table-center {
-    --stage-w: clamp(78px, min(25vw, 10.9vh), 104px);
+    --stage-w: clamp(82px, min(26vw, 11.4vh), 110px);
     gap: 3px;
   }
 
@@ -3242,7 +3253,7 @@ p {
 
   .action-dock {
     min-height: 52px;
-    margin-top: 4px;
+    margin-top: 2px;
     padding: 4px 2px 2px;
   }
 
@@ -3253,9 +3264,9 @@ p {
   }
 
   .hand-cards {
-    --hand-w: clamp(50px, min(17.8vw, 7.2vh), 68px);
-    gap: 8px 4px;
-    padding-top: 12px;
+    --hand-w: clamp(52px, min(18.4vw, 7.6vh), 72px);
+    gap: 4px 4px;
+    padding-top: 4px;
   }
 
   .pc-hand.is-selected,

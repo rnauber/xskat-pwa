@@ -39,7 +39,7 @@ Requires [Bun](https://bun.sh) (tested with 1.4.x) and a modern browser.
 ```bash
 bun install
 bun run dev        # http://localhost:4173
-bun test           # 38 engine tests, 7,165 assertions
+bun test           # 39 engine tests, 7,169 assertions
 bun run build      # type-check + production build in ./dist
 bun run preview    # production PWA preview on http://localhost:4174
 ```
@@ -95,7 +95,7 @@ high-contrast inner rule on French cards. French courts are layered vector figur
 mirrored bottom half) with corner indices on all four corners; pips sit in balanced
 columns clear of the larger indices. The table uses the 20 px X11 large face for
 the contract line, seat roles, table talk, bid/action buttons and top bar; cards
-scale with the window (hand up to 104 px wide, opponent backs 114 px, stage 126 px).
+scale with the window (hand up to 112 px wide, opponent backs 122 px, stage 136 px).
 The German PNG artwork itself is unchanged; the outer border crop and cartouche
 are CSS/HTML. On phones ≤ 720 px the hand switches to **two rows of five full-face
 cards** instead of overlapping cards, with the same 20 px X11 large buttons and
