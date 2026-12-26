@@ -1,5 +1,7 @@
 # XSkat PWA 1.7.3 — X11 Edition
 
+**Live version:** [https://nauber.dev/xskat-pwa/](https://nauber.dev/xskat-pwa/)
+
 A faithful, installable browser port of **XSkat** by Gunter Gerhardt — same Skat
 rules, bidding ladder, computer players, list, statistics, log and replay —
 styled after the **original X11 program** (XSkat 4.0) and based on
